@@ -1,0 +1,60 @@
+# Step 9: compile and test the iOS app without a Mac.
+# macOS minutes are expensive on private repos, so this runs only on PRs
+# into main and on manual trigger (see plan, "Risks and open points").
+name: ios
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Smallest and largest current iPhone (R10: device fragmentation).
+        size: [smallest, largest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Pick simulator
+        id: sim
+        run: echo "udid=$(scripts/pick-simulator.sh ${{ matrix.size }})" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/Library/Developer/Xcode/DerivedData/**/SourcePackages
+          key: spm-ios-${{ hashFiles('Package.resolved') }}
+          restore-keys: spm-ios-
+      - name: Build and test
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Unhinged.xcodeproj \
+            -scheme Unhinged \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -resultBundlePath "TestResults-${{ matrix.size }}.xcresult" \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-results-${{ matrix.size }}
+          path: ios/TestResults-${{ matrix.size }}.xcresult

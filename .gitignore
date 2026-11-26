@@ -10,6 +10,7 @@ Package.resolved.bak
 
 # Xcode
 ios/*.xcodeproj/
+ios/Unhinged/Info.plist
 xcuserdata/
 DerivedData/
 *.xcworkspace/xcuserdata/

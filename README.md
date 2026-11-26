@@ -12,6 +12,8 @@ See [`docs/02_Unhinged_Expose.pdf`](docs/02_Unhinged_Expose.pdf).
 | `Sources/ContentFilter` | Restricted-term filter |
 | `Sources/App`, `Sources/Run` | Vapor backend |
 | `Sources/AgentHarness` | Agent-based app test |
+| `ios/` | SwiftUI app (XcodeGen `project.yml`; generate with `xcodegen generate`) |
+| `scripts/` | CI helpers |
 | `docs/` | ADRs, journal, risk register, literature, evaluation data, prompt log |
 
 ## Setup (Ubuntu)
@@ -32,6 +34,14 @@ swift run Run serve
 ```
 
 Git hooks: `uv tool install pre-commit && pre-commit install`.
+
+## CI
+
+| Workflow | Runs on | What |
+|---|---|---|
+| `linux.yml` | push to main, PRs | `swift build` + `swift test` with PostGIS; release build must not contain test-only code |
+| `ios.yml` | PRs into main, manual | XcodeGen + `xcodebuild test` on smallest and largest iPhone simulator |
+| `gitleaks.yml` | push to main, PRs | secret scan of full history |
 
 ## Conventions
 

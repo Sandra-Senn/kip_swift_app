@@ -1,0 +1,65 @@
+# Step 8: build and test everything except the iOS app on Linux.
+# Step 10: release builds must not contain the test control plane.
+name: linux
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: swift:6.4-noble
+    services:
+      db:
+        image: postgis/postgis:18-3.7
+        env:
+          POSTGRES_USER: unhinged
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: unhinged_test
+        options: >-
+          --health-cmd "pg_isready -U unhinged -d unhinged_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DATABASE_USERNAME: unhinged
+      DATABASE_PASSWORD: ci-only-password
+      DATABASE_NAME: unhinged_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .build
+          key: spm-linux-debug-${{ hashFiles('Package.resolved') }}
+          restore-keys: spm-linux-debug-
+      - name: Build
+        run: swift build --build-tests
+      - name: Test
+        run: swift test --skip-build --parallel
+
+  release-has-no-test-plane:
+    runs-on: ubuntu-latest
+    container: swift:6.4-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .build
+          key: spm-linux-release-${{ hashFiles('Package.resolved') }}
+          restore-keys: spm-linux-release-
+      - name: Build release backend
+        run: swift build -c release --product Run
+      - name: Check binary for test-only code
+        run: scripts/check-release-no-test-plane.sh "$(swift build -c release --show-bin-path)/Run"

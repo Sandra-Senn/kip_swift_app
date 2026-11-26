@@ -1,0 +1,59 @@
+# XcodeGen spec (step 9). Generate with `xcodegen generate` in ios/.
+# The .xcodeproj is generated and not committed.
+name: Unhinged
+options:
+  bundleIdPrefix: ch.example
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+packages:
+  Unhinged:
+    path: ..
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  Unhinged:
+    type: application
+    platform: iOS
+    sources: [Unhinged]
+    dependencies:
+      - package: Unhinged
+        product: UnhingedCore
+    info:
+      path: Unhinged/Info.plist
+      properties:
+        CFBundleDisplayName: Unhinged
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ch.example.unhinged
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+
+  UnhingedUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UnhingedUITests]
+    dependencies:
+      - target: Unhinged
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Unhinged
+
+schemes:
+  Unhinged:
+    build:
+      targets:
+        Unhinged: all
+    test:
+      targets: [UnhingedUITests]
