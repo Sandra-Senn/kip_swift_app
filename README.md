@@ -1,0 +1,39 @@
+# Unhinged
+
+A privacy-first iOS app for finding adventure friends (KIP Mini-Challenge, FHNW, Fall 2026).
+See [`docs/02_Unhinged_Expose.pdf`](docs/02_Unhinged_Expose.pdf).
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `Sources/UnhingedCore` | Shared DTOs (iOS app, backend, harness) |
+| `Sources/RegionKit` | Region mechanism ("cloaked reach") |
+| `Sources/ContentFilter` | Restricted-term filter |
+| `Sources/App`, `Sources/Run` | Vapor backend |
+| `Sources/AgentHarness` | Agent-based app test |
+| `docs/` | ADRs, journal, risk register, literature, evaluation data, prompt log |
+
+## Setup (Ubuntu)
+
+```bash
+# Swift toolchain
+curl -O https://download.swift.org/swiftly/linux/swiftly-$(uname -m).tar.gz
+tar zxf swiftly-$(uname -m).tar.gz && ./swiftly init
+sudo apt-get install -y binutils-gold gnupg2 libcurl4-openssl-dev libpython3-dev \
+  libxml2-dev libncurses-dev libz3-dev pkg-config zlib1g-dev
+
+# Build and test
+swift build
+swift test
+
+# Run the backend (http://localhost:8080/health)
+swift run Run serve
+```
+
+Git hooks: `uv tool install pre-commit && pre-commit install`.
+
+## Conventions
+
+- AI-assisted commits end with the trailer `AI-Assisted: yes`.
+- AI first drafts of security-critical modules are tagged `ai-draft/<module>` (see ADR-0001).

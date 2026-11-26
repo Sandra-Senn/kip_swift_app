@@ -1,6 +1,24 @@
-# Secrets and local tooling
+# Secrets
 .env
-.ipynb_checkpoints/
-.ruff_cache/
-.pytest_cache/__pycache__/
-.venv/
+.env.*
+!.env.example
+
+# SwiftPM
+.build/
+.swiftpm/
+Package.resolved.bak
+
+# Xcode
+ios/*.xcodeproj/
+xcuserdata/
+DerivedData/
+*.xcworkspace/xcuserdata/
+
+# Editors / OS
+.DS_Store
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Evaluation scratch output (final CSVs are committed explicitly)
+docs/evaluation/tmp/

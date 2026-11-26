@@ -1,0 +1,9 @@
+# Prompt log
+
+All AI dialogues are exported at the end of the project. During development, key interactions
+are flagged here so they can be found later.
+
+| Date | Tool | Model / version | Task | Step | Flagged | Notes |
+|---|---|---|---|---|---|---|
+| 2026-11-26 | Claude Code | claude-opus-5-5 | Implementation plan from exposé | Plan | yes | 50-step plan, ADR-0001 |
+| 2026-11-26 | Claude Code | claude-opus-5-5 | Phase 0: toolchain, Swift package, docs skeleton | 1–7 | no | |
