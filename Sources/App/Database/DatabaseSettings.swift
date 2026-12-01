@@ -35,7 +35,7 @@ public struct DatabaseSettings: Sendable {
             case .missing(let name): "Environment variable \(name) is not set"
             case .invalid(let name): "Environment variable \(name) is invalid"
             case .notATestDatabase(let name):
-                "Tests must use a database whose name ends in \"_test\", not \"\(name)\""
+                "Tests need a database whose name ends in _test, not \(name)"
             }
         }
     }
