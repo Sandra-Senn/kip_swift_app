@@ -7,12 +7,13 @@ import Foundation
 /// e.g. "skills[].kind" or "countries[]".
 public protocol AllowListedResponse: Encodable {
     static var allowedFieldPaths: Set<String> { get }
-    /// True only for types that may carry a coordinate (meeting points).
-    static var mayContainCoordinates: Bool { get }
+    /// The only paths that may hold a coordinate: those of a meeting point,
+    /// which is a place, never a user's position. Empty by default.
+    static var allowedCoordinatePaths: Set<String> { get }
 }
 
 extension AllowListedResponse {
-    public static var mayContainCoordinates: Bool { false }
+    public static var allowedCoordinatePaths: Set<String> { [] }
 }
 
 /// Checks JSON responses against a type's allow-list. Used by the tests and,
@@ -49,8 +50,8 @@ public enum FieldAllowList {
     }
 
     /// Paths in `data` that `type` does not allow, plus coordinate-like
-    /// paths if `type` may not carry coordinates. Empty means the response
-    /// passes. Works for a single object and for an array of them.
+    /// paths outside `type`'s allowed coordinate paths. Empty means the
+    /// response passes. Works for a single object and for an array of them.
     public static func violations<T: AllowListedResponse>(
         in data: Data, for type: T.Type
     ) throws -> [String] {
@@ -60,7 +61,7 @@ public enum FieldAllowList {
             if !isAllowed(path, by: allowed) {
                 found.insert(path)
             }
-            if !T.mayContainCoordinates && looksLikeCoordinate(path) {
+            if looksLikeCoordinate(path) && !T.allowedCoordinatePaths.contains(path) {
                 found.insert(path)
             }
         }

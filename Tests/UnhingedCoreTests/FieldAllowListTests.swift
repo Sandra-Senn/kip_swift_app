@@ -28,29 +28,44 @@ final class FieldAllowListTests: XCTestCase {
         try assertAllowListMatches(Samples.message)
     }
 
-    func testOnlyActivityDetailMayContainCoordinates() {
-        XCTAssertTrue(ActivityDetail.mayContainCoordinates)
-        XCTAssertFalse(ActivitySummary.mayContainCoordinates)
-        XCTAssertFalse(PublicProfile.mayContainCoordinates)
-        XCTAssertFalse(Profile.mayContainCoordinates)
-        XCTAssertFalse(User.mayContainCoordinates)
-        XCTAssertFalse(ChatMessage.mayContainCoordinates)
-    }
-
-    func testDiscoveryTypesHaveNoCoordinateLikeFields() {
+    /// Every coordinate-like field in an allow-list must be a meeting point,
+    /// and nothing else may look like a coordinate.
+    func testOnlyMeetingPointsMayHoldCoordinates() {
         let types: [any AllowListedResponse.Type] = [
-            ActivitySummary.self, PublicProfile.self, Profile.self, User.self, ChatMessage.self,
+            ActivitySummary.self, ActivityDetail.self, PublicProfile.self, Profile.self,
+            User.self, ChatMessage.self,
         ]
         for type in types {
-            let leaks = type.allowedFieldPaths.filter(FieldAllowList.looksLikeCoordinate)
-            XCTAssertEqual(leaks, [], "\(type)")
+            let coordinateLike = type.allowedFieldPaths.filter(FieldAllowList.looksLikeCoordinate)
+            XCTAssertEqual(coordinateLike, type.allowedCoordinatePaths, "\(type)")
+            XCTAssertTrue(
+                type.allowedCoordinatePaths.allSatisfy { $0.contains("meetingPoint.") },
+                "\(type)")
         }
+        XCTAssertEqual(
+            ActivitySummary.allowedCoordinatePaths,
+            ["meetingPoint.latitude", "meetingPoint.longitude"])
     }
 
-    func testPublicProfileHasNoRegion() {
+    func testProfilesHaveNoCoordinates() {
+        XCTAssertEqual(PublicProfile.allowedCoordinatePaths, [])
+        XCTAssertEqual(Profile.allowedCoordinatePaths, [])
+        XCTAssertEqual(User.allowedCoordinatePaths, [])
+        XCTAssertEqual(ChatMessage.allowedCoordinatePaths, [])
+    }
+
+    func testOthersSeeNeitherRegionOfProfileNorOrganiserOfActivity() {
         XCTAssertFalse(PublicProfile.allowedFieldPaths.contains("homeRegion"))
         XCTAssertFalse(ActivitySummary.allowedFieldPaths.contains { $0.hasPrefix("organiser") })
-        XCTAssertFalse(ActivitySummary.allowedFieldPaths.contains { $0.hasPrefix("meetingPoint") })
+    }
+
+    func testCoordinateOutsideMeetingPointIsReportedEvenIfAllowListed() throws {
+        // A user position smuggled into a summary under the meeting point's
+        // sibling key is caught, even though "meetingPoint" itself is allowed.
+        let json = Data(#"{"id":"x","meetingPoint":{"latitude":1,"longitude":2,"userLat":3}}"#.utf8)
+        XCTAssertEqual(
+            try FieldAllowList.violations(in: json, for: ActivitySummary.self),
+            ["meetingPoint.userLat"])
     }
 
     func testUserWithoutProfileOmitsTheField() throws {

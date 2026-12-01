@@ -69,11 +69,12 @@ public struct NewActivity: Hashable, Codable, Sendable {
     }
 }
 
-/// An activity as anyone who discovers it sees it.
+/// An activity as anyone who discovers it sees it, including the meeting
+/// point pin on the map.
 ///
-/// It has neither the meeting point nor the organiser: before joining, a
-/// viewer only learns the released region cell, so activities cannot be used
-/// to locate or track their organiser.
+/// The meeting point is a place the organiser chose, never a user's
+/// position. The organiser is not included: who runs an activity is shown
+/// only to members, so pins cannot be used to follow a person.
 public struct ActivitySummary: Hashable, Codable, Sendable, AllowListedResponse {
     public var id: ActivityID
     public var kind: ActivityKind
@@ -81,11 +82,13 @@ public struct ActivitySummary: Hashable, Codable, Sendable, AllowListedResponse 
     public var description: String
     public var requiredLevel: ExperienceLevel
     public var startsAt: Date
+    public var meetingPoint: MeetingPoint
     public var region: RegionCellID
 
     public init(
         id: ActivityID, kind: ActivityKind, title: String, description: String,
-        requiredLevel: ExperienceLevel, startsAt: Date, region: RegionCellID
+        requiredLevel: ExperienceLevel, startsAt: Date, meetingPoint: MeetingPoint,
+        region: RegionCellID
     ) {
         self.id = id
         self.kind = kind
@@ -93,33 +96,36 @@ public struct ActivitySummary: Hashable, Codable, Sendable, AllowListedResponse 
         self.description = description
         self.requiredLevel = requiredLevel
         self.startsAt = startsAt
+        self.meetingPoint = meetingPoint
         self.region = region
     }
 
     public static let allowedFieldPaths: Set<String> = [
-        "id", "kind", "title", "description", "requiredLevel", "startsAt", "region",
+        "id", "kind", "title", "description", "requiredLevel", "startsAt",
+        "meetingPoint.latitude", "meetingPoint.longitude", "meetingPoint.label", "region",
+    ]
+
+    public static let allowedCoordinatePaths: Set<String> = [
+        "meetingPoint.latitude", "meetingPoint.longitude",
     ]
 }
 
-/// An activity as its members see it: adds the organiser and the meeting point.
+/// An activity as its members see it: adds the organiser.
 ///
-/// This is the only response type allowed to contain coordinates, and the
-/// server may return it only to members (authorization, step 14).
+/// The server may return it only to members (authorization, step 14).
 public struct ActivityDetail: Hashable, Codable, Sendable, AllowListedResponse {
     public var activity: ActivitySummary
     public var organiser: PublicProfile
-    public var meetingPoint: MeetingPoint
 
-    public init(activity: ActivitySummary, organiser: PublicProfile, meetingPoint: MeetingPoint) {
+    public init(activity: ActivitySummary, organiser: PublicProfile) {
         self.activity = activity
         self.organiser = organiser
-        self.meetingPoint = meetingPoint
     }
-
-    public static let mayContainCoordinates = true
 
     public static let allowedFieldPaths: Set<String> =
         FieldAllowList.nest(ActivitySummary.allowedFieldPaths, under: "activity")
         .union(FieldAllowList.nest(PublicProfile.allowedFieldPaths, under: "organiser"))
-        .union(["meetingPoint.latitude", "meetingPoint.longitude", "meetingPoint.label"])
+
+    public static let allowedCoordinatePaths: Set<String> =
+        FieldAllowList.nest(ActivitySummary.allowedCoordinatePaths, under: "activity")
 }

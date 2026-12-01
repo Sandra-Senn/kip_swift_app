@@ -31,10 +31,9 @@ enum Samples {
     static let summary = ActivitySummary(
         id: ActivityID(), kind: .canyoning, title: "Saxetbach canyoning",
         description: "Full day.", requiredLevel: .intermediate,
-        startsAt: now.addingTimeInterval(86_400), region: cell)
+        startsAt: now.addingTimeInterval(86_400), meetingPoint: meetingPoint, region: cell)
 
-    static let detail = ActivityDetail(
-        activity: summary, organiser: profile.publicView, meetingPoint: meetingPoint)
+    static let detail = ActivityDetail(activity: summary, organiser: profile.publicView)
 
     static let message = ChatMessage(
         id: ChatMessageID(), activityID: summary.id, authorID: profile.userID,
