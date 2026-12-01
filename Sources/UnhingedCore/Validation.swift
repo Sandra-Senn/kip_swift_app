@@ -103,19 +103,30 @@ struct Validator {
     }
 }
 
-/// One piece of text a user wrote that other users will see.
+/// One piece of text a user wrote that other users will see, and what the
+/// server does when the content filter matches it.
 public struct UserText: Hashable, Sendable {
+    public enum OnMatch: Hashable, Sendable {
+        /// Refuse the request (422). For public text: profiles and activities.
+        case reject
+        /// Deliver it, but flag it for the recipients, who decide whether to
+        /// report it or keep it (chat messages, like Hinge).
+        case flagForRecipients
+    }
+
     public let field: String
     public let text: String
+    public let onMatch: OnMatch
 
-    public init(field: String, text: String) {
+    public init(field: String, text: String, onMatch: OnMatch = .reject) {
         self.field = field
         self.text = text
+        self.onMatch = onMatch
     }
 }
 
-/// A request with user-written text that must pass the restricted-term
-/// filter (ContentFilter, Phase 4) on the server before it is stored.
+/// A request with user-written text that the content filter (ContentFilter,
+/// Phase 4) scans on the server before it is stored.
 ///
 /// List every such field here: the server scans exactly this list, so a
 /// field that is missing is never scanned.

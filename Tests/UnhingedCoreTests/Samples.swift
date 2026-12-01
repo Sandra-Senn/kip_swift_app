@@ -38,7 +38,7 @@ enum Samples {
 
     static let message = ChatMessage(
         id: ChatMessageID(), activityID: summary.id, authorID: profile.userID,
-        body: "See you there", sentAt: now)
+        body: "See you there", sentAt: now, flag: .possibleHarassment, yourDecision: .keep)
 
     static func encode(_ value: some Encodable) throws -> Data {
         try UnhingedJSON.makeEncoder().encode(value)

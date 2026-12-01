@@ -259,6 +259,16 @@ final class ValidationTests: XCTestCase {
         try assertAllStringsListed(
             profile(skills: Samples.skills),
             ignoring: ["skills[].kind", "skills[].level", "countries[]"])
+        try assertAllStringsListed(NewChatMessage(body: "Hi there"), ignoring: [])
+    }
+
+    func testPublicTextIsRejectedButChatIsOnlyFlagged() {
+        XCTAssertTrue(
+            profile(skills: Samples.skills).userTexts.allSatisfy { $0.onMatch == .reject })
+        XCTAssertTrue(Samples.newActivity.userTexts.allSatisfy { $0.onMatch == .reject })
+        XCTAssertEqual(
+            NewChatMessage(body: "Hi").userTexts,
+            [UserText(field: "body", text: "Hi", onMatch: .flagForRecipients)])
     }
 
     private func assertAllStringsListed<T: Encodable & ContainsUserText>(
