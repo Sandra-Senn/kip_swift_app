@@ -1,6 +1,9 @@
 /// Types shared by the iOS app, the backend and the agent harness.
 ///
-/// Phase 2 adds the DTOs (User, Profile, Activity, ChatMessage).
+/// Requests (`ProfileUpdate`, `NewActivity`, `NewChatMessage`) carry a
+/// `validated()` method that both sides run. Responses conform to
+/// `AllowListedResponse`, so every field the API may return is listed
+/// explicitly (test V1).
 public enum UnhingedCore {
     /// API version the client and server agree on.
     public static let apiVersion = "v1"

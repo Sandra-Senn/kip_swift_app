@@ -8,3 +8,4 @@ are flagged here so they can be found later.
 | 2026-11-26 | Claude Code | claude-opus-5-5 | Implementation plan from exposé | Plan | yes | 50-step plan, ADR-0001 |
 | 2026-11-26 | Claude Code | claude-opus-5-5 | Phase 0: toolchain, Swift package, docs skeleton | 1–7 | no | |
 | 2026-11-26 | Claude Code | claude-opus-5-5 | Phase 1: CI workflows, iOS shell, release check | 8–10 | no | |
+| 2026-12-01 | Claude Code | claude-opus-5-5 | Phase 2: UnhingedCore DTOs, validation, field allow-lists (V1) | 11 | no | |
