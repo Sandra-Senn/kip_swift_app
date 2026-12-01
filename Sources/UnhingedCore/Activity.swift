@@ -16,8 +16,10 @@ public struct MeetingPoint: Hashable, Codable, Sendable {
 }
 
 /// Request body to create an activity.
-public struct NewActivity: Hashable, Codable, Sendable {
+public struct NewActivity: Hashable, Codable, Sendable, ContainsUserText {
     public var kind: ActivityKind
+    /// Free-text name, only for `kind == .other`.
+    public var otherName: String?
     public var title: String
     public var description: String
     public var requiredLevel: ExperienceLevel
@@ -25,10 +27,11 @@ public struct NewActivity: Hashable, Codable, Sendable {
     public var meetingPoint: MeetingPoint
 
     public init(
-        kind: ActivityKind, title: String, description: String,
+        kind: ActivityKind, otherName: String? = nil, title: String, description: String,
         requiredLevel: ExperienceLevel, startsAt: Date, meetingPoint: MeetingPoint
     ) {
         self.kind = kind
+        self.otherName = otherName
         self.title = title
         self.description = description
         self.requiredLevel = requiredLevel
@@ -42,6 +45,7 @@ public struct NewActivity: Hashable, Codable, Sendable {
     /// runs on the server in addition.
     public func validated(now: Date) throws(ValidationFailure) -> NewActivity {
         var check = Validator()
+        let otherName = check.otherName(self.otherName, kind: kind, field: "otherName")
         let title = check.text(self.title, field: "title", length: Limits.activityTitle)
         let description = check.text(
             self.description, field: "description", length: Limits.activityDescription,
@@ -62,10 +66,23 @@ public struct NewActivity: Hashable, Codable, Sendable {
 
         try check.finish()
         var copy = self
+        copy.otherName = otherName
         copy.title = title
         copy.description = description
         copy.meetingPoint.label = label
         return copy
+    }
+
+    public var userTexts: [UserText] {
+        var texts = [
+            UserText(field: "title", text: title),
+            UserText(field: "description", text: description),
+            UserText(field: "meetingPoint.label", text: meetingPoint.label),
+        ]
+        if let otherName {
+            texts.append(UserText(field: "otherName", text: otherName))
+        }
+        return texts
     }
 }
 
@@ -78,6 +95,7 @@ public struct NewActivity: Hashable, Codable, Sendable {
 public struct ActivitySummary: Hashable, Codable, Sendable, AllowListedResponse {
     public var id: ActivityID
     public var kind: ActivityKind
+    public var otherName: String?
     public var title: String
     public var description: String
     public var requiredLevel: ExperienceLevel
@@ -86,12 +104,13 @@ public struct ActivitySummary: Hashable, Codable, Sendable, AllowListedResponse 
     public var region: RegionCellID
 
     public init(
-        id: ActivityID, kind: ActivityKind, title: String, description: String,
-        requiredLevel: ExperienceLevel, startsAt: Date, meetingPoint: MeetingPoint,
-        region: RegionCellID
+        id: ActivityID, kind: ActivityKind, otherName: String? = nil, title: String,
+        description: String, requiredLevel: ExperienceLevel, startsAt: Date,
+        meetingPoint: MeetingPoint, region: RegionCellID
     ) {
         self.id = id
         self.kind = kind
+        self.otherName = otherName
         self.title = title
         self.description = description
         self.requiredLevel = requiredLevel
@@ -101,7 +120,7 @@ public struct ActivitySummary: Hashable, Codable, Sendable, AllowListedResponse 
     }
 
     public static let allowedFieldPaths: Set<String> = [
-        "id", "kind", "title", "description", "requiredLevel", "startsAt",
+        "id", "kind", "otherName", "title", "description", "requiredLevel", "startsAt",
         "meetingPoint.latitude", "meetingPoint.longitude", "meetingPoint.label", "region",
     ]
 

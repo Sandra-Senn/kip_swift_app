@@ -1,10 +1,13 @@
 /// One activity a user does, with their experience in it.
 public struct ActivitySkill: Hashable, Codable, Sendable {
     public var kind: ActivityKind
+    /// Free-text name, only for `kind == .other` (e.g. "Highlining").
+    public var otherName: String?
     public var level: ExperienceLevel
 
-    public init(kind: ActivityKind, level: ExperienceLevel) {
+    public init(kind: ActivityKind, otherName: String? = nil, level: ExperienceLevel) {
         self.kind = kind
+        self.otherName = otherName
         self.level = level
     }
 }
@@ -13,7 +16,7 @@ public struct ActivitySkill: Hashable, Codable, Sendable {
 ///
 /// It has no region field: the home region is computed by the server from a
 /// transient position (Phase 3), never chosen or sent as coordinates.
-public struct ProfileUpdate: Hashable, Codable, Sendable {
+public struct ProfileUpdate: Hashable, Codable, Sendable, ContainsUserText {
     public var displayName: String
     public var skills: [ActivitySkill]
     public var countries: [CountryCode]
@@ -26,13 +29,25 @@ public struct ProfileUpdate: Hashable, Codable, Sendable {
 
     /// Returns a trimmed copy, or throws every problem found.
     ///
-    /// Each activity may appear once, each country once.
+    /// Each activity may appear once, each country once. `other`
+    /// activities count as the same when their names differ only in case,
+    /// and at most `Limits.maxOtherSkills` of them are allowed.
     public func validated() throws(ValidationFailure) -> ProfileUpdate {
         var check = Validator()
         let name = check.text(displayName, field: "displayName", length: Limits.displayName)
 
-        if Set(skills.map(\.kind)).count != skills.count {
+        var cleanSkills = skills
+        for index in cleanSkills.indices {
+            cleanSkills[index].otherName = check.otherName(
+                skills[index].otherName, kind: skills[index].kind,
+                field: "skills[\(index)].otherName")
+        }
+        let keys = cleanSkills.map { "\($0.kind.rawValue)|\($0.otherName?.lowercased() ?? "")" }
+        if Set(keys).count != keys.count {
             check.add("skills", .duplicate)
+        }
+        if cleanSkills.filter({ $0.kind == .other }).count > Limits.maxOtherSkills {
+            check.add("skills", .tooMany(max: Limits.maxOtherSkills))
         }
         if countries.count > Limits.maxCountries {
             check.add("countries", .tooMany(max: Limits.maxCountries))
@@ -42,7 +57,17 @@ public struct ProfileUpdate: Hashable, Codable, Sendable {
         }
 
         try check.finish()
-        return ProfileUpdate(displayName: name, skills: skills, countries: countries)
+        return ProfileUpdate(displayName: name, skills: cleanSkills, countries: countries)
+    }
+
+    public var userTexts: [UserText] {
+        var texts = [UserText(field: "displayName", text: displayName)]
+        for (index, skill) in skills.enumerated() {
+            if let otherName = skill.otherName {
+                texts.append(UserText(field: "skills[\(index)].otherName", text: otherName))
+            }
+        }
+        return texts
     }
 }
 
@@ -73,8 +98,8 @@ public struct Profile: Hashable, Codable, Sendable, AllowListedResponse {
     }
 
     public static let allowedFieldPaths: Set<String> = [
-        "userID", "displayName", "skills[].kind", "skills[].level", "countries[]",
-        "homeRegion",
+        "userID", "displayName", "skills[].kind", "skills[].otherName", "skills[].level",
+        "countries[]", "homeRegion",
     ]
 }
 
@@ -96,7 +121,8 @@ public struct PublicProfile: Hashable, Codable, Sendable, AllowListedResponse {
     }
 
     public static let allowedFieldPaths: Set<String> = [
-        "userID", "displayName", "skills[].kind", "skills[].level", "countries[]",
+        "userID", "displayName", "skills[].kind", "skills[].otherName", "skills[].level",
+        "countries[]",
     ]
 }
 

@@ -157,6 +157,132 @@ final class ValidationTests: XCTestCase {
             ["title", "meetingPoint.label", "startsAt"])
     }
 
+    // MARK: Other activity kinds
+
+    func testOtherSkillNeedsAName() {
+        let skills = [ActivitySkill(kind: .other, level: .beginner)]
+        XCTAssertEqual(
+            errors { try profile(skills: skills).validated() },
+            [FieldError("skills[0].otherName", .required)])
+    }
+
+    func testListedSkillMayNotHaveAName() {
+        let skills = [ActivitySkill(kind: .caving, otherName: "Cave diving", level: .beginner)]
+        XCTAssertEqual(
+            errors { try profile(skills: skills).validated() },
+            [FieldError("skills[0].otherName", .notAllowed)])
+    }
+
+    func testOtherSkillNameIsTrimmedAndChecked() throws {
+        let ok = [ActivitySkill(kind: .other, otherName: "  Highlining ", level: .beginner)]
+        XCTAssertEqual(try profile(skills: ok).validated().skills[0].otherName, "Highlining")
+
+        let tooShort = [ActivitySkill(kind: .other, otherName: " x ", level: .beginner)]
+        XCTAssertEqual(
+            errors { try profile(skills: tooShort).validated() },
+            [FieldError("skills[0].otherName", .tooShort(min: 2))])
+
+        let lineBreak = [ActivitySkill(kind: .other, otherName: "High\nlining", level: .beginner)]
+        XCTAssertEqual(
+            errors { try profile(skills: lineBreak).validated() },
+            [FieldError("skills[0].otherName", .invalidCharacters)])
+    }
+
+    func testSeveralDifferentOtherSkillsAreAllowedButNotTheSameTwice() {
+        let different = [
+            ActivitySkill(kind: .other, otherName: "Highlining", level: .beginner),
+            ActivitySkill(kind: .other, otherName: "Slacklining", level: .expert),
+        ]
+        XCTAssertNoThrow(try profile(skills: different).validated())
+
+        let same = [
+            ActivitySkill(kind: .other, otherName: "Highlining", level: .beginner),
+            ActivitySkill(kind: .other, otherName: " highlining", level: .expert),
+        ]
+        XCTAssertEqual(
+            errors { try profile(skills: same).validated() }, [FieldError("skills", .duplicate)])
+    }
+
+    func testAtMostFiveOtherSkills() {
+        let names = ["Aa", "Bb", "Cc", "Dd", "Ee", "Ff"]
+        let skills = names.map { ActivitySkill(kind: .other, otherName: $0, level: .beginner) }
+        XCTAssertEqual(
+            errors { try profile(skills: skills).validated() },
+            [FieldError("skills", .tooMany(max: Limits.maxOtherSkills))])
+        XCTAssertNoThrow(try profile(skills: Array(skills.prefix(5))).validated())
+    }
+
+    func testOtherActivityNeedsANameAndListedOneMayNotHaveOne() throws {
+        var input = Samples.newActivity
+        input.kind = .other
+        XCTAssertEqual(
+            errors { try input.validated(now: Samples.now) },
+            [FieldError("otherName", .required)])
+
+        input.otherName = " Highlining "
+        XCTAssertEqual(try input.validated(now: Samples.now).otherName, "Highlining")
+
+        input.kind = .canyoning
+        XCTAssertEqual(
+            errors { try input.validated(now: Samples.now) },
+            [FieldError("otherName", .notAllowed)])
+    }
+
+    // MARK: Text for the restricted-term filter
+
+    func testProfileListsAllUserTextForTheFilter() {
+        let update = profile(skills: Samples.skills)
+        XCTAssertEqual(
+            update.userTexts,
+            [
+                UserText(field: "displayName", text: "Alex"),
+                UserText(field: "skills[2].otherName", text: "Highlining"),
+            ])
+    }
+
+    func testActivityListsAllUserTextForTheFilter() {
+        var input = Samples.newActivity
+        input.kind = .other
+        input.otherName = "Highlining"
+        XCTAssertEqual(
+            input.userTexts.map(\.field),
+            ["title", "description", "meetingPoint.label", "otherName"])
+    }
+
+    /// Guards against a new String field that nobody adds to `userTexts`:
+    /// every string in the encoded request must appear in the list.
+    func testEveryStringInARequestIsListedForTheFilter() throws {
+        var activity = Samples.newActivity
+        activity.kind = .other
+        activity.otherName = "Highlining"
+        try assertAllStringsListed(activity, ignoring: ["kind", "requiredLevel", "startsAt"])
+        try assertAllStringsListed(
+            profile(skills: Samples.skills),
+            ignoring: ["skills[].kind", "skills[].level", "countries[]"])
+    }
+
+    private func assertAllStringsListed<T: Encodable & ContainsUserText>(
+        _ request: T, ignoring: Set<String>, file: StaticString = #filePath, line: UInt = #line
+    ) throws {
+        let data = try Samples.encode(request)
+        let json = try JSONSerialization.jsonObject(with: data)
+        var strings: [(path: String, value: String)] = []
+        func walk(_ value: Any, _ path: String) {
+            if let object = value as? [String: Any] {
+                for (key, child) in object { walk(child, path.isEmpty ? key : path + "." + key) }
+            } else if let array = value as? [Any] {
+                for child in array { walk(child, path + "[]") }
+            } else if let string = value as? String, !ignoring.contains(path) {
+                strings.append((path, string))
+            }
+        }
+        walk(json, "")
+        let listed = Set(request.userTexts.map(\.text))
+        for (path, value) in strings where !listed.contains(value) {
+            XCTFail("\(T.self).\(path) is not in userTexts", file: file, line: line)
+        }
+    }
+
     // MARK: NewChatMessage
 
     func testChatMessageNormalisesLineBreaks() throws {

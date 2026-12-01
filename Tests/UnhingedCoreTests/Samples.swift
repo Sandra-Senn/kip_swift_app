@@ -11,6 +11,7 @@ enum Samples {
     static let skills = [
         ActivitySkill(kind: .canyoning, level: .advanced),
         ActivitySkill(kind: .freediving, level: .beginner),
+        ActivitySkill(kind: .other, otherName: "Highlining", level: .intermediate),
     ]
     static let countries = [CountryCode("CH")!, CountryCode("IT")!]
 
@@ -29,7 +30,7 @@ enum Samples {
         meetingPoint: meetingPoint)
 
     static let summary = ActivitySummary(
-        id: ActivityID(), kind: .canyoning, title: "Saxetbach canyoning",
+        id: ActivityID(), kind: .other, otherName: "Highlining", title: "Highline at the gorge",
         description: "Full day.", requiredLevel: .intermediate,
         startsAt: now.addingTimeInterval(86_400), meetingPoint: meetingPoint, region: cell)
 

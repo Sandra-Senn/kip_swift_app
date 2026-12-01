@@ -1,5 +1,8 @@
-/// Activities the app supports. A fixed list instead of free text keeps
-/// profiles free of arbitrary (possibly special-category) data.
+/// Activities the app supports.
+///
+/// Anything not on the list is `other` together with a short free-text
+/// name (`otherName`), which the server scans with the restricted-term
+/// filter like every other user text (see `ContainsUserText`).
 ///
 /// The raw values are part of the API and must not change.
 public enum ActivityKind: String, Codable, Hashable, Sendable, CaseIterable {
@@ -13,6 +16,7 @@ public enum ActivityKind: String, Codable, Hashable, Sendable, CaseIterable {
     case paragliding
     case trailRunning = "trail_running"
     case whitewater
+    case other
 }
 
 /// Self-assessed experience, ordered from least to most.

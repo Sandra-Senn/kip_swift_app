@@ -7,7 +7,10 @@ public enum Limits {
     public static let activityDescription = 0...2000
     public static let meetingPointLabel = 1...80
     public static let chatMessage = 1...2000
+    public static let otherActivityName = 2...40
     public static let maxCountries = 250
+    /// How many `other` activities one profile may list.
+    public static let maxOtherSkills = 5
 }
 
 /// One problem with one field of a request.
@@ -20,6 +23,8 @@ public struct FieldError: Hashable, Sendable, Codable {
         case tooMany(max: Int)
         case outOfRange
         case notInFuture
+        case required
+        case notAllowed
     }
 
     public let field: String
@@ -74,9 +79,46 @@ struct Validator {
         return text
     }
 
+    /// Checks the free-text name that goes with an activity kind: required
+    /// for `.other`, not allowed for any listed kind. Returns it trimmed.
+    mutating func otherName(_ name: String?, kind: ActivityKind, field: String) -> String? {
+        switch (kind, name) {
+        case (.other, nil):
+            add(field, .required)
+            return nil
+        case (.other, let name?):
+            return text(name, field: field, length: Limits.otherActivityName)
+        case (_, nil):
+            return nil
+        case (_, .some):
+            add(field, .notAllowed)
+            return nil
+        }
+    }
+
     func finish() throws(ValidationFailure) {
         if !errors.isEmpty {
             throw ValidationFailure(errors: errors)
         }
     }
+}
+
+/// One piece of text a user wrote that other users will see.
+public struct UserText: Hashable, Sendable {
+    public let field: String
+    public let text: String
+
+    public init(field: String, text: String) {
+        self.field = field
+        self.text = text
+    }
+}
+
+/// A request with user-written text that must pass the restricted-term
+/// filter (ContentFilter, Phase 4) on the server before it is stored.
+///
+/// List every such field here: the server scans exactly this list, so a
+/// field that is missing is never scanned.
+public protocol ContainsUserText {
+    var userTexts: [UserText] { get }
 }
