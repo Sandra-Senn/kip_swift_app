@@ -1,7 +1,6 @@
 import Foundation
 
-/// Where an activity starts: a place the organiser pins on the map, never
-/// a GPS position (exposé: "meeting points are places, not people").
+/// Where an activity starts: a place the organiser pins on the map, never a GPS position (exposé: "meeting points are places, not people").
 public struct MeetingPoint: Hashable, Codable, Sendable {
     public var latitude: Double
     public var longitude: Double
@@ -41,8 +40,7 @@ public struct NewActivity: Hashable, Codable, Sendable, ContainsUserText {
 
     /// Returns a trimmed copy, or throws every problem found.
     ///
-    /// Only format is checked here. The restricted-term filter (Phase 4)
-    /// runs on the server in addition.
+    /// Only format is checked here. The restricted-term filter (Phase 4) runs on the server in addition.
     public func validated(now: Date) throws(ValidationFailure) -> NewActivity {
         var check = Validator()
         let otherName = check.otherName(self.otherName, kind: kind, field: "otherName")
@@ -86,11 +84,10 @@ public struct NewActivity: Hashable, Codable, Sendable, ContainsUserText {
     }
 }
 
-/// An activity as anyone who discovers it sees it, including the meeting
-/// point pin on the map.
+/// An activity as anyone who discovers it sees it, including the meeting point pin on the map.
 ///
-/// The meeting point is a place the organiser chose, never a user's
-/// position. The organiser is not included: who runs an activity is shown
+/// The meeting point is a place the organiser chose, never a user's position.
+/// The organiser is not included: who runs an activity is shown
 /// only to members, so pins cannot be used to follow a person.
 public struct ActivitySummary: Hashable, Codable, Sendable, AllowListedResponse {
     public var id: ActivityID

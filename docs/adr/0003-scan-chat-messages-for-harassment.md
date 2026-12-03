@@ -16,10 +16,9 @@ Refusing chat messages outright is a poor fit: a word filter has false positives
 among adults that know each other, a flagged word is often fine in context.
 
 ## Decision
-- Chat messages are scanned by the same content filter (ContentFilter, Phase 4), with a
-  harassment term list. A match **never blocks** the message.
+- Chat messages are scanned by the same content filter (ContentFilter, Phase 4), with a harassment term list. A match **never blocks** the message.
 - A matched message is delivered with the flag `possible_harassment`. Each recipient is asked to
-  **report** it or **keep** it ("appropriate for this conversation"), similar to Hinge.
+  **report** it or **keep** it ("appropriate for this conversation"), similar to other apps that let strangers meet each other.
 - The author never sees the flag, so the filter cannot be probed by rewording until it passes.
 - Each recipient decides for themselves; nobody sees another member's decision or who reported.
 - "Report" feeds the report and removal process required by the exposé.
