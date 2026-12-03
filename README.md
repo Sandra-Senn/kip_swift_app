@@ -39,11 +39,13 @@ Git hooks: `uv tool install pre-commit && pre-commit install`.
 
 | Workflow | Runs on | What |
 |---|---|---|
-| `linux.yml` | push to main, PRs | `swift build` + `swift test` with PostGIS; release build must not contain test-only code |
+| `linux.yml` | push to main, PRs | `swift format lint --strict`, `swift build` + `swift test` with PostGIS; release build must not contain test-only code |
 | `ios.yml` | PRs into main, manual | XcodeGen + `xcodebuild test` on smallest and largest iPhone simulator |
 | `gitleaks.yml` | push to main, PRs | secret scan of full history |
+| Dependabot | weekly | update PRs for Swift packages and GitHub Actions (`.github/dependabot.yml`) |
 
 ## Conventions
 
 - AI-assisted commits end with the trailer `AI-Assisted: yes`.
 - AI first drafts of security-critical modules are tagged `ai-draft/<module>` (see ADR-0001).
+- Rules that must never be broken, and the checks that enforce them: [`AGENTS.md`](AGENTS.md).
