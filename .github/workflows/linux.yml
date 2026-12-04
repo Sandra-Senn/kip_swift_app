@@ -1,5 +1,7 @@
 # Step 8: build and test everything except the iOS app on Linux.
 # Step 10: release builds must not contain the test control plane.
+# Also checks formatting (swift format lint --strict), as the pre-commit hook does,
+# and that the paths in the agent docs (AGENTS.md, docs/state.md) exist.
 name: linux
 
 on:
@@ -16,6 +18,13 @@ permissions:
   contents: read
 
 jobs:
+  agent-docs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check paths in agent docs
+        run: scripts/check-agent-docs.sh
+
   test:
     runs-on: ubuntu-24.04
     container: swift:6.4-noble
@@ -44,6 +53,8 @@ jobs:
           path: .build
           key: spm-linux-debug-${{ hashFiles('Package.resolved') }}
           restore-keys: spm-linux-debug-
+      - name: Check format
+        run: swift format lint --strict --recursive Package.swift Sources Tests ios
       - name: Build
         run: swift build --build-tests
       - name: Test
