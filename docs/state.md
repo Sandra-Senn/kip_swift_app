@@ -46,26 +46,22 @@ the step is done.
 
 - **Step 17:** merged with #5. The explain-back entry is still missing: the author fills the
   `ai-draft/regionkit-projection` row in `docs/journal/2026-11-30.md`. Do not move the tag (`78477cd`).
-- **Step 13:** draft done and tagged `ai-draft/auth`; 93 tests, format and release check pass
-  locally. Still needed: the author's explain-back entry (row in `docs/journal/2026-11-30.md`),
-  the two open decisions below, then mark #7 ready and merge it.
-  The tag `ai-draft/auth` (`1d838ab`) is an ancestor of that branch; it was merged, not rebased.
+- **Step 13:** draft done and tagged `ai-draft/auth` (`1d838ab`), on `chore/rescue-auth` (#7).
+  Token format and 18+ gate decided (`docs/adr/0004-opaque-session-tokens.md`,
+  `docs/adr/0005-age-gate-birth-date.md`). Still needed: the author's explain-back row in
+  `docs/journal/2026-11-30.md`, then mark #7 ready and merge it.
 
 ## Open decisions for the author
 
 Things an agent must not decide alone. Ask, then record the answer in an ADR or here.
 
-- **Session token format (step 13):** the draft uses opaque random tokens with only their SHA-256
-  stored (revocable, no signing key). If that stays, `SESSION_SIGNING_KEY` in `.env.example` is
-  unused and should be removed; the alternative is a signed JWT with that key. Record the choice
-  in an ADR.
-- **18+ gate input (step 13):** the draft asks a new account for its birth date, checks it and
-  discards it. Alternative: a plain "I am 18 or older" confirmation. Both are self-declared.
+- **Liability of the 18+ gate:** decided as a self-declared birth date (ADR-0005). Whether that
+  is enough legally (terms of use, App Store age rating) is for the author to confirm with the
+  supervisor or FHNW legal.
 
 ## Next
 
-1. Author: explain-back entries for steps 11, 12, 13 and 17 (`docs/journal/2026-11-30.md`); decide
-   the two open decisions above; then merge #7 (step 13 to `main`).
+1. Author: explain-back entries for steps 11, 12, 13 and 17 (`docs/journal/2026-11-30.md`); then merge #7 (step 13 to `main`).
 2. When merging a stacked PR, first check that its base is still open. If the base is already
    merged, retarget the PR to `main` before merging (#6 got stranded this way).
 3. Step 18 (km grid, `ai-draft/regionkit-grid`) can start from `main` now. Step 14 (authorization,
