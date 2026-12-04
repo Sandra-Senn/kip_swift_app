@@ -27,7 +27,7 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase3/regionkit-geohash` | #9 | `main` | Step 19 | Merged (explain-back entry still empty) |
 | `phase3/regionkit-laplace` | #10 | `main` | Step 20 | Draft PR, tag `ai-draft/regionkit-laplace`; waits for the explain-back entry. `main` merged in after #9 |
 | `phase3/regionkit-cache` | #11 | `phase3/regionkit-laplace` | Step 21, plus `Package.swift`: RegionKit gets the `TESTING` flag | Draft PR, tag `ai-draft/regionkit-cache`. **Stacked on #10: retarget to `main` before merging, after #10 is merged** |
-| `phase2/authz` | (new) | `main` | Step 14 | Draft PR, tag `ai-draft/authz`; waits for the explain-back entry |
+| `phase2/authz` | #12 | `main` | Step 14 | Draft PR, tag `ai-draft/authz`; waits for the explain-back entry |
 
 ## Steps
 
@@ -82,7 +82,7 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 ## Next
 
 1. Author: explain-back rows for steps 14, 20 and 21 (`docs/journal/2026-11-30.md`); merge #10,
-   then retarget #11 to `main` and merge it; merge the step 14 PR.
+   then retarget #11 to `main` and merge it; merge #12.
 2. Step 22 (cell-set query) builds on step 21; start it after #10 and #11 are merged, not as a
    third stacked PR. Storing a `Release` needs the epoch next to the cell (`users.home_cell` has
    only the cell): a migration in step 22 or 28.
