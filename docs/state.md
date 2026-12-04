@@ -19,8 +19,8 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase2/core-dtos` | #1 | `main` | Steps 11–12, chat flags, ADR-0003, `docs/plan.md` | Merged |
 | `phase2/db-models` | #2 | `phase2/core-dtos` | Step 12 | Merged (via #1) |
 | `chore/repo-guardrails` | #3 | `main` | `AGENTS.md`, PR template, format check, Dependabot, this file, source-of-truth map, agent docs path check | Merged |
-| `chore/state-after-3` | – | `main` | Journal 2026-11-30 (cherry-picked `97fb339`), this update | Open |
-| `phase3/regionkit-projection` | – | `main` | Step 17 | Pushed with tag `ai-draft/regionkit-projection`; draft PR, waits for the explain-back entry |
+| `chore/state-after-3` | #4 | `main` | Journal 2026-11-30 (cherry-picked `97fb339`), this update | Open |
+| `phase3/regionkit-projection` | #5 | `main` | Step 17 | Pushed with tag `ai-draft/regionkit-projection`; draft PR, waits for the explain-back entry |
 
 ## Steps
 
@@ -54,6 +54,6 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
-1. Merge the `chore/state-after-3` PR (journal 2026-11-30 and this update).
+1. Merge #4 (journal 2026-11-30 and this update).
 2. Author: explain-back entries for steps 11, 12 (journal 2026-11-30) and 17 (checkpoint above).
 3. Step 13 (auth) and step 18 (km grid) can run in parallel; tag each first draft `ai-draft/<module>`.
