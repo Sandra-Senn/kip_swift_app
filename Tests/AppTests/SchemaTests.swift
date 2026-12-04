@@ -59,7 +59,7 @@ final class SchemaTests: XCTestCase {
                 tables,
                 [
                     "users", "user_skills", "activities", "activity_members", "chat_messages",
-                    "message_reviews",
+                    "message_reviews", "user_identities", "sessions",
                 ])
         }
     }
