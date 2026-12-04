@@ -11,13 +11,27 @@
   - Explain-back entry in the journal: <!-- docs/journal/YYYY-MM-DD.md -->
 
 ## Screenshots (only for iOS UI changes)
-Smallest and largest iPhone, as in the `ios.yml` matrix (`scripts/pick-simulator.sh`).
+Smallest and largest iPhone, as in the `ios.yml` matrix (`scripts/pick-simulator.sh`). Use real
+screenshots of the running app; never mock-ups, and never screenshot-only code in the app.
 
 | Smallest | Largest |
 |---|---|
 | <!-- screenshot --> | <!-- screenshot --> |
 
+## Flow (only for changes to data flow, privacy or state)
+<!-- A Mermaid flowchart or stateDiagram-v2 of the changed flow, including the error paths.
+     Example: position → projection → grid cell → released cell, and what is never stored. -->
+
+## Trade-offs
+<!-- Options considered, the one chosen, and what it costs. Write "none" for routine changes. -->
+
+| Option | Chosen? | For | Against |
+|---|---|---|---|
+| | | | |
+
 ## Checklist
+- [ ] `docs/state.md` is updated (step status, branches, checkpoint, next)
+- [ ] No unneeded layers, wrappers, dead code or compatibility shims were added
 - [ ] Tests pass: `swift test --parallel` (and `ios.yml` for app changes)
 - [ ] Format is clean: `swift format lint --strict --recursive Package.swift Sources Tests ios`
 - [ ] No test-only code in the release build: test-only code is inside `#if TESTING`, and
