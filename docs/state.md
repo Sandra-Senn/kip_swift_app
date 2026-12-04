@@ -24,7 +24,7 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase2/auth` | #6 | `chore/state-after-3` | Step 13 | Merged into `chore/state-after-3` after #4 had gone to `main`, so it is not on `main` |
 | `chore/rescue-auth` | #7 | `main` | Merges `chore/state-after-3` (step 13 from #6) into `main`; this update | Merged |
 | `phase3/regionkit-grid` | #8 | `main` | Step 18 | Merged (explain-back entry still empty) |
-| `phase3/regionkit-geohash` | (new) | `main` | Step 19 | Draft PR, tag `ai-draft/regionkit-geohash`; waits for the explain-back entry |
+| `phase3/regionkit-geohash` | #9 | `main` | Step 19 | Draft PR, tag `ai-draft/regionkit-geohash`; waits for the explain-back entry |
 
 ## Steps
 
@@ -62,8 +62,7 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
-1. Author: explain-back rows for steps 18 and 19 (`docs/journal/2026-11-30.md`); then merge the
-   step 19 PR.
+1. Author: explain-back rows for steps 18 and 19 (`docs/journal/2026-11-30.md`); then merge #9.
 2. Step 20 (planar Laplace sampler) needs only `main`. Step 14 (authorization, `ai-draft/authz`)
    builds on step 13, on `main`.
 3. Step 22 (cell-set query) must compare cells by position, not by index: cells of different
