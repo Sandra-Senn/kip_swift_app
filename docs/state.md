@@ -22,7 +22,7 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `chore/state-after-3` | #4 | `main` | Journal 2026-11-30 (cherry-picked `97fb339`), this update | Merged |
 | `phase3/regionkit-projection` | #5 | `main` | Step 17 | Merged; explain-back entry still missing |
 | `phase2/auth` | #6 | `chore/state-after-3` | Step 13 | Merged into `chore/state-after-3` after #4 had gone to `main`, so it is not on `main` |
-| `chore/rescue-auth` | (new) | `main` | Merges `chore/state-after-3` (step 13 from #6) into `main`; this update | Draft PR, waits for the explain-back entry for step 13 |
+| `chore/rescue-auth` | #7 | `main` | Merges `chore/state-after-3` (step 13 from #6) into `main`; this update | Draft PR, waits for the explain-back entry for step 13 |
 
 ## Steps
 
@@ -48,7 +48,7 @@ the step is done.
   `ai-draft/regionkit-projection` row in `docs/journal/2026-11-30.md`. Do not move the tag (`78477cd`).
 - **Step 13:** draft done and tagged `ai-draft/auth`; 93 tests, format and release check pass
   locally. Still needed: the author's explain-back entry (row in `docs/journal/2026-11-30.md`),
-  the two open decisions below, then mark the `chore/rescue-auth` PR ready and merge it.
+  the two open decisions below, then mark #7 ready and merge it.
   The tag `ai-draft/auth` (`1d838ab`) is an ancestor of that branch; it was merged, not rebased.
 
 ## Open decisions for the author
@@ -65,7 +65,7 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 ## Next
 
 1. Author: explain-back entries for steps 11, 12, 13 and 17 (`docs/journal/2026-11-30.md`); decide
-   the two open decisions above; then merge the `chore/rescue-auth` PR (step 13 to `main`).
+   the two open decisions above; then merge #7 (step 13 to `main`).
 2. When merging a stacked PR, first check that its base is still open. If the base is already
    merged, retarget the PR to `main` before merging (#6 got stranded this way).
 3. Step 18 (km grid, `ai-draft/regionkit-grid`) can start from `main` now. Step 14 (authorization,
