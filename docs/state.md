@@ -25,8 +25,8 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `chore/rescue-auth` | #7 | `main` | Merges `chore/state-after-3` (step 13 from #6) into `main`; this update | Merged |
 | `phase3/regionkit-grid` | #8 | `main` | Step 18 | Merged (explain-back entry still empty) |
 | `phase3/regionkit-geohash` | #9 | `main` | Step 19 | Merged (explain-back entry still empty) |
-| `phase3/regionkit-laplace` | #10 | `main` | Step 20 | Draft PR, tag `ai-draft/regionkit-laplace`; waits for the explain-back entry. `main` merged in after #9 |
-| `phase3/regionkit-cache` | #11 | `phase3/regionkit-laplace` | Step 21, plus `Package.swift`: RegionKit gets the `TESTING` flag | Draft PR, tag `ai-draft/regionkit-cache`. **Stacked on #10: retarget to `main` before merging, after #10 is merged** |
+| `phase3/regionkit-laplace` | #10 | `main` | Step 20 | Merged (explain-back entry still empty) |
+| `phase3/regionkit-cache` | #11 | `phase3/regionkit-laplace` | Step 21, plus `Package.swift`: RegionKit gets the `TESTING` flag | **Merged into `phase3/regionkit-laplace` one minute after #10 went to `main`, so it is not on `main`.** Rescue PR from `chore/rescue-step-21` |
 | `phase2/authz` | #12 | `main` | Step 14 | Draft PR, tag `ai-draft/authz`; waits for the explain-back entry |
 
 ## Steps
@@ -44,8 +44,8 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 17 | Projection WGS84 → LV95 / UTM | done | `main` |
 | 18 | Km grid with per-user HMAC origin offset | done | `main` (explain-back entry missing) |
 | 19 | Geohash index for released cells | done | `main` (explain-back entry missing) |
-| 20 | Planar Laplace sampler, Lambert W₋₁ | branch | `phase3/regionkit-laplace` (explain-back entry missing) |
-| 21 | Sticky release: noise, snap, keep only the cell; 7-day epoch; `TestControlPlane` | branch | `phase3/regionkit-cache` (explain-back entry missing) |
+| 20 | Planar Laplace sampler, Lambert W₋₁ | done | `main` (explain-back entry missing) |
+| 21 | Sticky release: noise, snap, keep only the cell; 7-day epoch; `TestControlPlane` | branch | `phase3/regionkit-laplace` via #11, not on `main` (explain-back entry missing) |
 | 22–26 | Rest of RegionKit | open | |
 | 27–50 | Phases 4–9 | open | |
 
@@ -54,15 +54,10 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 Where an unfinished step left off, so the next session can continue it. Delete a checkpoint when
 the step is done.
 
-- **Step 20:** draft done and tagged `ai-draft/regionkit-laplace`; 144 tests and format pass
-  locally. Still needed: the author's explain-back row in `docs/journal/2026-11-30.md`, then mark
-  the PR ready and merge it.
-
-- **Step 21:** draft done and tagged `ai-draft/regionkit-cache`; 169 tests and format pass
-  locally; the release object of RegionKit has no `TestControlPlane`. Still needed: the author's
-  explain-back row, the movement threshold decision below, then retarget the PR to `main` once
-  #10 is merged, mark it ready and merge it.
-
+- **Step 21:** stranded: #11 was merged into `phase3/regionkit-laplace` after #10 had gone to
+  `main`. Bring it to `main` by merging that branch (not rebasing, so `ai-draft/regionkit-cache`
+  stays an ancestor), as #7 did for #6. Still needed: the author's explain-back row and the
+  movement threshold decision below.
 - **Step 14:** draft done and tagged `ai-draft/authz`; 157 tests and format pass locally.
   Still needed: the author's explain-back row, then mark the PR ready and merge it.
 
@@ -81,10 +76,9 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
-1. Author: explain-back rows for steps 14, 20 and 21 (`docs/journal/2026-11-30.md`); merge #10,
-   then retarget #11 to `main` and merge it; merge #12.
-2. Step 22 (cell-set query) builds on step 21; start it after #10 and #11 are merged, not as a
-   third stacked PR. Storing a `Release` needs the epoch next to the cell (`users.home_cell` has
+1. Author: explain-back rows for steps 14 and 21 (`docs/journal/2026-11-30.md`); merge #12 and
+   the step 21 rescue PR.
+2. Step 22 (cell-set query) builds on step 21; start it once step 21 is on `main`. Storing a `Release` needs the epoch next to the cell (`users.home_cell` has
    only the cell): a migration in step 22 or 28.
 3. Step 15 (profile CRUD and account deletion) builds on step 14. Profile routes act on
    `request.user` and take no user ID in the path, so there is no ID to guess. Phase 4 routes
@@ -95,5 +89,5 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
    candidates, then filter by distance between cell centres (exposé test P2).
 5. When merging a stacked PR, first check that its base is still open. If the base is already
    merged, retarget the PR to `main` before merging (#6 got stranded this way).
-6. Author: the explain-back rows for steps 13 (sessions), 18 and 19 are empty or thin although
-   all are merged; worth filling before the week's journal is closed.
+6. Author: the explain-back rows for steps 13 (sessions), 18, 19 and 20 are empty or thin
+   although all are merged; worth filling before the week's journal is closed.
