@@ -1,5 +1,7 @@
 import Fluent
 import FluentPostgresDriver
+import JWT
+import UnhingedCore
 import Vapor
 
 /// Configures the application: middleware, database and routes.
@@ -12,5 +14,12 @@ public func configure(_ app: Application, database: DatabaseSettings? = nil) asy
     for migration in AppMigrations.all {
         app.migrations.add(migration)
     }
+
+    // Same JSON as the app and the harness: ISO 8601 dates, sorted keys.
+    ContentConfiguration.global.use(encoder: UnhingedJSON.makeEncoder(), for: .json)
+    ContentConfiguration.global.use(decoder: UnhingedJSON.makeDecoder(), for: .json)
+
+    app.authSettings = try AuthSettings.fromEnvironment(app.environment)
+    app.jwt.apple.applicationIdentifier = app.authSettings.appleApplicationIdentifier
     try routes(app)
 }
