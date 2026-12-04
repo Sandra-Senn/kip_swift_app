@@ -2,9 +2,24 @@
 
 Guide for AI coding agents (Claude Code, Codex, …) working on Unhinged, a privacy-first iOS app
 with a Vapor + PostgreSQL/PostGIS backend. The exposé is in `docs/02_Unhinged_Expose.pdf`, and the
-step-by-step plan in `docs/plan.md`. Before you start a plan step, run `git fetch` and
-`gh pr list --state all`: other sessions may already have done the step, and PRs are often stacked
-on each other instead of targeting `main`.
+step-by-step plan in `docs/plan.md`.
+
+## Start and end of a session
+
+1. Read `docs/state.md`: which steps are done, which branch holds what, open checkpoints and
+   decisions that belong to the author.
+2. Run `git fetch` and `gh pr list --state all`: other sessions may already have done the step, and
+   PRs are often stacked on each other instead of targeting `main`.
+3. A step touches only the files that belong to it: its module in `Sources/` and `Tests/`, plus the
+   docs it names. If you need to change something outside that, such as another module, a CI
+   workflow or a rule in this file, say so and do it in a separate commit, never silently.
+4. Before you stop, update `docs/state.md` in the same PR: the step's status, the branch table, a
+   checkpoint if the step is unfinished, and "Next". Questions only the author can answer go under
+   "Open decisions" instead of being guessed.
+
+Every path written in backticks in this file and in `docs/state.md` must exist.
+`scripts/check-agent-docs.sh` checks this (CI job `agent-docs` in `.github/workflows/linux.yml`), so when
+you move or rename a file, update the references.
 
 ## Rules that must never be broken
 
@@ -51,6 +66,22 @@ stores or returns are the public meeting-point pins of activities.
   are allowed only in `meetingPoint.latitude/longitude`). `SchemaTests.testOnlyMeetingPointsStoreCoordinates`
   fails on any other coordinate-like or spatial column.
 
+## Where the truth lives
+
+Change the source, not a copy of it. If two places disagree, the source wins and the copy is a bug.
+
+| What | Source | Checked by |
+|---|---|---|
+| Requirements, privacy properties, appendices | `docs/02_Unhinged_Expose.pdf` | Review |
+| Plan steps and their order | `docs/plan.md` | Review |
+| Progress, branches, handoffs | `docs/state.md` | `scripts/check-agent-docs.sh` (paths) |
+| Decisions and their reasons | `docs/adr/` | Review |
+| Risks R1–R17 | `docs/risk-register.md` | Review |
+| Shared types between app, backend and harness | `Sources/UnhingedCore/` | `swift build`, `ios.yml` |
+| Database schema | Fluent migrations in `Sources/App/` | `SchemaTests` (rule 4) |
+| Test-only code | `#if TESTING` blocks; flag set in `Package.swift` | Rule 1 |
+| Evaluation data for H1–H4 | `docs/evaluation/` | Review |
+
 ## Conventions
 
 - **Commits:** an AI-assisted commit ends with the trailer `AI-Assisted: yes`, then the
@@ -69,6 +100,7 @@ docker compose up -d          # PostGIS for the backend tests (needs .env, see .
 swift build --build-tests
 swift test --parallel
 swift format lint --strict --recursive Package.swift Sources Tests ios
+scripts/check-agent-docs.sh
 
 # Release check (slow, ~7.5 min; CI runs it on every PR):
 swift build -c release --product Run
