@@ -81,6 +81,8 @@ let package = Package(
                 "App",
                 "UnhingedCore",
                 .product(name: "XCTVapor", package: "vapor"),
+                // Auth tests sign their own Apple identity tokens.
+                .product(name: "JWT", package: "jwt"),
             ],
             swiftSettings: testingFlag
         ),
