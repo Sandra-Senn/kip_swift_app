@@ -20,9 +20,9 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase2/db-models` | #2 | `phase2/core-dtos` | Step 12 | Merged (via #1) |
 | `chore/repo-guardrails` | #3 | `main` | `AGENTS.md`, PR template, format check, Dependabot, this file, source-of-truth map, agent docs path check | Merged |
 | `chore/state-after-3` | #4 | `main` | Journal 2026-11-30 (cherry-picked `97fb339`), this update | Merged |
-| `phase3/regionkit-projection` | #5 | `main` | Step 17 | Merged; explain-back entry still missing |
+| `phase3/regionkit-projection` | #5 | `main` | Step 17 | Merged |
 | `phase2/auth` | #6 | `chore/state-after-3` | Step 13 | Merged into `chore/state-after-3` after #4 had gone to `main`, so it is not on `main` |
-| `chore/rescue-auth` | #7 | `main` | Merges `chore/state-after-3` (step 13 from #6) into `main`; this update | Draft PR, waits for the explain-back entry for step 13 |
+| `chore/rescue-auth` | #7 | `main` | Merges `chore/state-after-3` (step 13 from #6) into `main`; this update | Merged |
 
 ## Steps
 
@@ -33,9 +33,9 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 1–7 | Phase 0: toolchain, Swift package, docs skeleton | done | `main` |
 | 8–10 | Phase 1: CI workflows, iOS shell, release check | done | `main` |
 | 11–12 | DTOs, field allow-lists, Fluent models and migrations | done | `main` |
-| 13 | Auth: Sign in with Apple, sessions, 18+ gate, test-only sign-in | branch | `chore/rescue-auth` (explain-back entry missing) |
+| 13 | Auth: Sign in with Apple, sessions, 18+ gate, test-only sign-in | done | `main` |
 | 14–16 | Authorization, profile CRUD, XCTVapor tests | open | |
-| 17 | Projection WGS84 → LV95 / UTM | done | `main` (explain-back entry missing) |
+| 17 | Projection WGS84 → LV95 / UTM | done | `main` |
 | 18–26 | Rest of RegionKit | open | |
 | 27–50 | Phases 4–9 | open | |
 
@@ -44,12 +44,7 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 Where an unfinished step left off, so the next session can continue it. Delete a checkpoint when
 the step is done.
 
-- **Step 17:** merged with #5. The explain-back entry is still missing: the author fills the
-  `ai-draft/regionkit-projection` row in `docs/journal/2026-11-30.md`. Do not move the tag (`78477cd`).
-- **Step 13:** draft done and tagged `ai-draft/auth` (`1d838ab`), on `chore/rescue-auth` (#7).
-  Token format and 18+ gate decided (`docs/adr/0004-opaque-session-tokens.md`,
-  `docs/adr/0005-age-gate-birth-date.md`). Still needed: the author's explain-back row in
-  `docs/journal/2026-11-30.md`, then mark #7 ready and merge it.
+- None right now.
 
 ## Open decisions for the author
 
@@ -61,8 +56,9 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
-1. Author: explain-back entries for steps 11, 12, 13 and 17 (`docs/journal/2026-11-30.md`); then merge #7 (step 13 to `main`).
-2. When merging a stacked PR, first check that its base is still open. If the base is already
+1. Step 14 (authorization middleware, `ai-draft/authz`) builds on step 13, now on `main`.
+2. Step 18 (km grid, `ai-draft/regionkit-grid`) builds on step 17; can run in parallel with 14.
+3. When merging a stacked PR, first check that its base is still open. If the base is already
    merged, retarget the PR to `main` before merging (#6 got stranded this way).
-3. Step 18 (km grid, `ai-draft/regionkit-grid`) can start from `main` now. Step 14 (authorization,
-   `ai-draft/authz`) builds on step 13: branch from `chore/rescue-auth` or wait until it is merged.
+4. Author: the step 13 explain-back row has no entry on sessions yet (merged as is, author's
+   choice); worth adding before the week's journal is closed.
