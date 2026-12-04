@@ -24,7 +24,7 @@ jobs:
         # Smallest and largest current iPhone (R10: device fragmentation).
         size: [smallest, largest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Show toolchain
         run: |
           xcodebuild -version
@@ -37,7 +37,7 @@ jobs:
       - name: Pick simulator
         id: sim
         run: echo "udid=$(scripts/pick-simulator.sh ${{ matrix.size }})" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/Library/Developer/Xcode/DerivedData/**/SourcePackages
           key: spm-ios-${{ hashFiles('Package.resolved') }}
@@ -54,7 +54,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
       - name: Upload test results
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ios-test-results-${{ matrix.size }}
           path: ios/TestResults-${{ matrix.size }}.xcresult
