@@ -12,6 +12,8 @@ enum AppMigrations {
         CreateActivityMembers(),
         CreateChatMessages(),
         CreateMessageReviews(),
+        CreateUserIdentities(),
+        CreateSessions(),
     ]
 }
 
