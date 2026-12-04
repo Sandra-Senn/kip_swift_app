@@ -26,6 +26,7 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase3/regionkit-grid` | #8 | `main` | Step 18 | Merged (explain-back entry still empty) |
 | `phase3/regionkit-geohash` | #9 | `main` | Step 19 | Merged (explain-back entry still empty) |
 | `phase3/regionkit-laplace` | #10 | `main` | Step 20 | Draft PR, tag `ai-draft/regionkit-laplace`; waits for the explain-back entry. `main` merged in after #9 |
+| `phase3/regionkit-cache` | (new) | `phase3/regionkit-laplace` | Step 21, plus `Package.swift`: RegionKit gets the `TESTING` flag | Draft PR, tag `ai-draft/regionkit-cache`. **Stacked on #10: retarget to `main` before merging, after #10 is merged** |
 
 ## Steps
 
@@ -42,7 +43,8 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 18 | Km grid with per-user HMAC origin offset | done | `main` (explain-back entry missing) |
 | 19 | Geohash index for released cells | done | `main` (explain-back entry missing) |
 | 20 | Planar Laplace sampler, Lambert W₋₁ | branch | `phase3/regionkit-laplace` (explain-back entry missing) |
-| 21–26 | Rest of RegionKit | open | |
+| 21 | Sticky release: noise, snap, keep only the cell; 7-day epoch; `TestControlPlane` | branch | `phase3/regionkit-cache` (explain-back entry missing) |
+| 22–26 | Rest of RegionKit | open | |
 | 27–50 | Phases 4–9 | open | |
 
 ## Checkpoints
@@ -54,6 +56,11 @@ the step is done.
   locally. Still needed: the author's explain-back row in `docs/journal/2026-11-30.md`, then mark
   the PR ready and merge it.
 
+- **Step 21:** draft done and tagged `ai-draft/regionkit-cache`; 169 tests and format pass
+  locally; the release object of RegionKit has no `TestControlPlane`. Still needed: the author's
+  explain-back row, the movement threshold decision below, then retarget the PR to `main` once
+  #10 is merged, mark it ready and merge it.
+
 ## Open decisions for the author
 
 Things an agent must not decide alone. Ask, then record the answer in an ADR or here.
@@ -61,13 +68,19 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 - **Liability of the 18+ gate:** decided as a self-declared birth date (ADR-0005). Whether that
   is enough legally (terms of use, App Store age rating) is for the author to confirm with the
   supervisor or FHNW legal.
+- **Movement threshold (step 21):** the plan says a new draw after moving ≈ c. Only the cell is
+  stored, so movement is measured from the cell centre, and noise alone puts a stationary user up
+  to about 1.2 c from it. With a threshold of c, 43 of 2000 stationary test users redrew, and every
+  redraw is another release an attacker can average (exposé A3). The draft uses 2 c (< 0.1 %
+  redraws); a moving user then gets a new cell after about 2–3 c. Confirm or change in ADR-0002.
 
 ## Next
 
-1. Author: explain-back row for step 20 (`docs/journal/2026-11-30.md`); then merge #10.
-2. Step 21 (sticky release cache) combines steps 18 and 20: noise, then snap, keep only the cell.
-   It also defines the 7-day epoch and the `TestControlPlane` seed and clock (`#if TESTING` only).
-   Step 14 (authorization, `ai-draft/authz`) builds on step 13, on `main`.
+1. Author: explain-back rows for steps 20 and 21 (`docs/journal/2026-11-30.md`); merge #10, then
+   retarget the step 21 PR to `main` and merge it.
+2. Step 22 (cell-set query) builds on step 21. Storing a `Release` needs the epoch next to the
+   cell (`users.home_cell` has only the cell): a migration in step 22 or 28. Step 14
+   (authorization, `ai-draft/authz`) builds on step 13, on `main`.
 3. Step 22 (cell-set query) must compare cells by position, not by index: cells of different
    grids (other user's offset, other UTM zone, LV95 vs UTM at the Swiss border) are never
    neighbours in `Cell.isNeighbour`. Use `Geohash.covering(around:radiusMetres:precision:)` for
