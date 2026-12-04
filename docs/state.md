@@ -23,6 +23,7 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase3/regionkit-projection` | #5 | `main` | Step 17 | Merged |
 | `phase2/auth` | #6 | `chore/state-after-3` | Step 13 | Merged into `chore/state-after-3` after #4 had gone to `main`, so it is not on `main` |
 | `chore/rescue-auth` | #7 | `main` | Merges `chore/state-after-3` (step 13 from #6) into `main`; this update | Merged |
+| `phase3/regionkit-grid` | #8 | `main` | Step 18 | Draft PR, tag `ai-draft/regionkit-grid`; waits for the explain-back entry |
 
 ## Steps
 
@@ -36,7 +37,8 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 13 | Auth: Sign in with Apple, sessions, 18+ gate, test-only sign-in | done | `main` |
 | 14–16 | Authorization, profile CRUD, XCTVapor tests | open | |
 | 17 | Projection WGS84 → LV95 / UTM | done | `main` |
-| 18–26 | Rest of RegionKit | open | |
+| 18 | Km grid with per-user HMAC origin offset | branch | `phase3/regionkit-grid` (explain-back entry missing) |
+| 19–26 | Rest of RegionKit | open | |
 | 27–50 | Phases 4–9 | open | |
 
 ## Checkpoints
@@ -44,7 +46,9 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 Where an unfinished step left off, so the next session can continue it. Delete a checkpoint when
 the step is done.
 
-- None right now.
+- **Step 18:** draft done and tagged `ai-draft/regionkit-grid`; 132 tests and format pass
+  locally. Still needed: the author's explain-back row in `docs/journal/2026-11-30.md`, then mark
+  the PR ready and merge it.
 
 ## Open decisions for the author
 
@@ -56,9 +60,13 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
-1. Step 14 (authorization middleware, `ai-draft/authz`) builds on step 13, now on `main`.
-2. Step 18 (km grid, `ai-draft/regionkit-grid`) builds on step 17; can run in parallel with 14.
-3. When merging a stacked PR, first check that its base is still open. If the base is already
+1. Author: explain-back row for step 18; then merge #8.
+2. Step 14 (authorization middleware, `ai-draft/authz`) builds on step 13, on `main`.
+3. Step 19 (geohash index) and step 20 (Laplace sampler) need only `main` plus step 18.
+4. Step 22 (cell-set query) must compare cells by position, not by index: cells of different
+   grids (other user's offset, other UTM zone, LV95 vs UTM at the Swiss border) are never
+   neighbours in `Cell.isNeighbour`, even when they touch (exposé test P2).
+5. When merging a stacked PR, first check that its base is still open. If the base is already
    merged, retarget the PR to `main` before merging (#6 got stranded this way).
-4. Author: the step 13 explain-back row has no entry on sessions yet (merged as is, author's
+6. Author: the step 13 explain-back row has no entry on sessions yet (merged as is, author's
    choice); worth adding before the week's journal is closed.
