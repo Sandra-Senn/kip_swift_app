@@ -17,9 +17,10 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | Branch | PR | Base | Contents | Status |
 |---|---|---|---|---|
 | `phase2/core-dtos` | #1 | `main` | Steps 11–12, chat flags, ADR-0003, `docs/plan.md` | Merged |
-| `phase2/db-models` | #2 | `phase2/core-dtos` | Step 12 | Merged (via #1); local commit `97fb339` (journal 2026-11-30, explain-back table) never pushed |
-| `chore/repo-guardrails` | #3 | `main` | `AGENTS.md`, PR template, format check, Dependabot, this file, source-of-truth map, agent docs path check | Open; based on the old `main` (`25a9747`) |
-| `phase3/regionkit-projection` | – | `main` | Step 17 | Rebased onto current `main` (`c02cf9e`), not pushed; tag `ai-draft/regionkit-projection` is local only |
+| `phase2/db-models` | #2 | `phase2/core-dtos` | Step 12 | Merged (via #1) |
+| `chore/repo-guardrails` | #3 | `main` | `AGENTS.md`, PR template, format check, Dependabot, this file, source-of-truth map, agent docs path check | Merged |
+| `chore/state-after-3` | #4 | `main` | Journal 2026-11-30 (cherry-picked `97fb339`), this update | Open |
+| `phase3/regionkit-projection` | #5 | `main` | Step 17 | Pushed with tag `ai-draft/regionkit-projection`; draft PR, waits for the explain-back entry |
 
 ## Steps
 
@@ -40,14 +41,10 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 Where an unfinished step left off, so the next session can continue it. Delete a checkpoint when
 the step is done.
 
-- **Step 17:** code and round-trip tests done; the branch is rebased onto the current `main`
-  (`c02cf9e`). The tag `ai-draft/regionkit-projection` stays on the unchanged pre-rebase draft
-  (`78477cd`) and must not be moved. The branch is still checked out in a stale worktree from
-  another session: run `git worktree prune` before checking it out. Still needed: explain-back
-  entry in `docs/journal/` (ADR-0001), push branch and tag, open the PR.
-- **Journal 2026-11-30:** local commit `97fb339` on `phase2/db-models` adds 17 lines (test
-  failures, explain-back table) to the week's journal. It is on no remote branch and not on
-  `main`; cherry-pick it onto a branch off `main` and open a PR.
+- **Step 17:** code and round-trip tests done, branch and tag pushed, draft PR open. The tag
+  `ai-draft/regionkit-projection` stays on the unchanged pre-rebase draft (`78477cd`) and must not
+  be moved. Still needed: the author's explain-back entry in `docs/journal/` (ADR-0001), then mark
+  the PR ready and merge.
 
 ## Open decisions for the author
 
@@ -57,7 +54,6 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
-1. Review and merge #3.
-2. Rescue the journal commit `97fb339` (checkpoint above).
-3. Finish step 17 (checkpoint above): explain-back entry, push branch and tag, open the PR.
-4. Step 13 (auth) and step 18 (km grid) can then run in parallel.
+1. Merge #4 (journal 2026-11-30 and this update).
+2. Author: explain-back entries for steps 11, 12 (journal 2026-11-30) and 17 (checkpoint above).
+3. Step 13 (auth) and step 18 (km grid) can run in parallel; tag each first draft `ai-draft/<module>`.
