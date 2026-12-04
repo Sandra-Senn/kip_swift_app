@@ -25,7 +25,7 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `chore/rescue-auth` | #7 | `main` | Merges `chore/state-after-3` (step 13 from #6) into `main`; this update | Merged |
 | `phase3/regionkit-grid` | #8 | `main` | Step 18 | Merged (explain-back entry still empty) |
 | `phase3/regionkit-geohash` | #9 | `main` | Step 19 | Draft PR, tag `ai-draft/regionkit-geohash`; waits for the explain-back entry |
-| `phase3/regionkit-laplace` | (new) | `main` | Step 20 | Draft PR, tag `ai-draft/regionkit-laplace`; waits for the explain-back entry. Not stacked on #9; `docs/state.md` may need a merge after #9 |
+| `phase3/regionkit-laplace` | #10 | `main` | Step 20 | Draft PR, tag `ai-draft/regionkit-laplace`; waits for the explain-back entry. Not stacked on #9; `docs/state.md` may need a merge after #9 |
 
 ## Steps
 
@@ -69,7 +69,7 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 ## Next
 
 1. Author: explain-back rows for steps 18, 19 and 20 (`docs/journal/2026-11-30.md`); then merge #9
-   and the step 20 PR.
+   and #10.
 2. Step 21 (sticky release cache) combines steps 18 and 20: noise, then snap, keep only the cell.
    It also defines the 7-day epoch and the `TestControlPlane` seed and clock (`#if TESTING` only).
    Step 14 (authorization, `ai-draft/authz`) builds on step 13, on `main`.
