@@ -18,8 +18,7 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 |---|---|---|---|---|
 | `phase2/core-dtos` | #1 | `main` | Steps 11–12, chat flags, ADR-0003, `docs/plan.md` | Merged |
 | `phase2/db-models` | #2 | `phase2/core-dtos` | Step 12 | Merged (via #1); local commit `97fb339` (journal 2026-11-30, explain-back table) never pushed |
-| `chore/repo-guardrails` | #3 | `main` | `AGENTS.md`, PR template, format check, Dependabot | Open; based on the old `main` (`25a9747`) |
-| `chore/agent-handoff` | – | `chore/repo-guardrails` | This file, source-of-truth map, agent docs path check | Committed, not pushed |
+| `chore/repo-guardrails` | #3 | `main` | `AGENTS.md`, PR template, format check, Dependabot, this file, source-of-truth map, agent docs path check | Open; based on the old `main` (`25a9747`) |
 | `phase3/regionkit-projection` | – | `main` | Step 17 | Rebased onto current `main` (`c02cf9e`), not pushed; tag `ai-draft/regionkit-projection` is local only |
 
 ## Steps
@@ -58,7 +57,7 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
-1. Push this branch and open its PR, stacked on #3.
+1. Review and merge #3.
 2. Rescue the journal commit `97fb339` (checkpoint above).
 3. Finish step 17 (checkpoint above): explain-back entry, push branch and tag, open the PR.
 4. Step 13 (auth) and step 18 (km grid) can then run in parallel.
