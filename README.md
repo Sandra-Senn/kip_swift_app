@@ -25,13 +25,21 @@ tar zxf swiftly-$(uname -m).tar.gz && ./swiftly init
 sudo apt-get install -y binutils-gold gnupg2 libcurl4-openssl-dev libpython3-dev \
   libxml2-dev libncurses-dev libz3-dev pkg-config zlib1g-dev
 
-# Build and test
+# Database (PostGIS). First start also creates <DATABASE_NAME>_test for the tests.
+cp .env.example .env            # then set DATABASE_PASSWORD
+docker compose up -d
+swift run Run migrate --yes
+
+# Build and test (tests need the database; each test uses its own schema)
 swift build
 swift test
 
 # Run the backend (http://localhost:8080/health)
 swift run Run serve
 ```
+
+Tests read `.env.testing` (database name only) on top of `.env`, and refuse to run against a
+database whose name does not end in `_test`.
 
 Git hooks: `uv tool install pre-commit && pre-commit install`.
 

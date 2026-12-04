@@ -79,6 +79,7 @@ let package = Package(
             name: "AppTests",
             dependencies: [
                 "App",
+                "UnhingedCore",
                 .product(name: "XCTVapor", package: "vapor"),
             ],
             swiftSettings: testingFlag
