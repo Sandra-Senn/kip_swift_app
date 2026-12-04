@@ -40,6 +40,9 @@ enum Samples {
         id: ChatMessageID(), activityID: summary.id, authorID: profile.userID,
         body: "See you there", sentAt: now, flag: .possibleHarassment, yourDecision: .keep)
 
+    static let session = AuthSession(
+        token: "x7Qm-session-token", expiresAt: now.addingTimeInterval(30 * 86_400), user: user)
+
     static func encode(_ value: some Encodable) throws -> Data {
         try UnhingedJSON.makeEncoder().encode(value)
     }
