@@ -26,7 +26,7 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase3/regionkit-grid` | #8 | `main` | Step 18 | Merged (explain-back entry still empty) |
 | `phase3/regionkit-geohash` | #9 | `main` | Step 19 | Merged (explain-back entry still empty) |
 | `phase3/regionkit-laplace` | #10 | `main` | Step 20 | Merged (explain-back entry still empty) |
-| `phase3/regionkit-cache` | #11 | `phase3/regionkit-laplace` | Step 21, plus `Package.swift`: RegionKit gets the `TESTING` flag | **Merged into `phase3/regionkit-laplace` one minute after #10 went to `main`, so it is not on `main`.** Rescue PR from `chore/rescue-step-21` |
+| `phase3/regionkit-cache` | #11 | `phase3/regionkit-laplace` | Step 21, plus `Package.swift`: RegionKit gets the `TESTING` flag | **Merged into `phase3/regionkit-laplace` one minute after #10 went to `main`, so it is not on `main`.** Rescue: #13 (`chore/rescue-step-21`) |
 | `phase2/authz` | #12 | `main` | Step 14 | Draft PR, tag `ai-draft/authz`; waits for the explain-back entry |
 
 ## Steps
@@ -77,7 +77,7 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 ## Next
 
 1. Author: explain-back rows for steps 14 and 21 (`docs/journal/2026-11-30.md`); merge #12 and
-   the step 21 rescue PR.
+   #13.
 2. Step 22 (cell-set query) builds on step 21; start it once step 21 is on `main`. Storing a `Release` needs the epoch next to the cell (`users.home_cell` has
    only the cell): a migration in step 22 or 28.
 3. Step 15 (profile CRUD and account deletion) builds on step 14. Profile routes act on
