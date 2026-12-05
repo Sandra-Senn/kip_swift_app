@@ -14,3 +14,4 @@ are flagged here so they can be found later.
 | 2026-12-05 | Claude Code | claude-opus-4-8 | Phase 4: Activities API (position, create, discover, join, leave), profile filtering | 28 | no | |
 | 2026-12-05 | Claude Code | claude-opus-4-8 | Phase 4: group chat (poll, post with scan-and-flag, recipient review) | 29 | no | |
 | 2026-12-05 | Claude Code | claude-opus-4-8 | Phase 4: block and report, moderator removal | 30 | no | |
+| 2026-12-05 | Claude Code | claude-opus-4-8 | Phase 5: test control plane (`/_test/reset\|clock\|seed\|truth`), `TestClock`, clock+seed into the region mechanism | 32 | no | |
