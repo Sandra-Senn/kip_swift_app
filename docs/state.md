@@ -35,7 +35,9 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase3/regionkit-budget` | #17 | `main` | Step 23 | Merged (explain-back entry still empty) |
 | `phase3/log-scrubbing` | #18 | `main` | Step 24; `Sources/Run/main.swift` bootstraps the scrubbing logger (own commit) | Merged (explain-back entry still empty) |
 | `phase3/metamorphic` | #19 | `main` | Step 25; `docs/state.md` taken from #18 | Merged (explain-back entry still empty) |
-| `phase4/content-filter` | #20 | `main` | Step 27; `docs/state.md` taken from #19 | Draft PR, tag `ai-draft/content-filter`; waits for the explain-back entry |
+| `phase4/content-filter` | #20 | `main` | Step 27 | Merged (explain-back entry still empty; #21 corrects this file) |
+| `chore/state-after-20` | #21 | `main` | `docs/state.md`: #20 and step 27 merged | Open |
+| `phase4/activities` | none yet | `main` | Step 28; `PositionUpdate`, `RegionRelease`, `ActivityList`, `restrictedContent` in UnhingedCore | Local only, tag `ai-draft/activities` (local); not pushed yet |
 
 ## Steps
 
@@ -60,8 +62,9 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 24 | Log scrubbing: `ScrubbingLogHandler`, test L1 (logs and database) | done | `main` (explain-back entry missing) |
 | 25 | Metamorphic tests: true distances, input order, result order, same seed, moving within the cell | done | `main` (explain-back entry missing) |
 | 26 | ADR-0002: c, ε, δ, epoch and budget | open | waits for the Phase 7 sweep (step 43) |
-| 27 | ContentFilter: normalisation, CH/EN illegal-activity list from `config/restricted-terms/ch-en.json`, adversarial and benign sets | branch | `phase4/content-filter`, PR #20 (explain-back entry missing; not wired into the app yet) |
-| 28–50 | Phases 4–9 | open | |
+| 27 | ContentFilter: normalisation, CH/EN illegal-activity list from `config/restricted-terms/ch-en.json`, adversarial and benign sets | done | `main` (explain-back entry missing) |
+| 28 | Activities API: `PUT /me/position` (sticky release), `POST /activities` (filter, organiser cell), discover (cell-set query), join, leave; profile text filtered | branch | `phase4/activities` (explain-back entry missing) |
+| 29–50 | Phases 4–9 | open | |
 
 ## Checkpoints
 
@@ -96,6 +99,14 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
   1 km), comma decimals (`46,948`) and geohashes. Confirm that this trade-off (fewer false
   positives in logs) is acceptable, or ask for stricter rules.
 
+- **Activities API (step 28):** (a) join succeeds only for an activity discoverable at R_max
+  (100 km); unknown, past and out-of-reach all give the same 403, so join is not an oracle.
+  Confirm this is the intended rule. (b) `POST /activities` stores the organiser's *current*
+  released cell as the activity's region; a cell from an old epoch gives 409 (send a position
+  first). (c) Cell edge c is fixed at c_min = 5 km; letting a user pick a larger cell is left to
+  ADR-0002. (d) Which term lists apply where (see step 27) is still open; the app checks public
+  text against the one default list for now.
+
 - **Query budget (step 23), to confirm in ADR-0002:** (a) 30 queries per account per sliding hour,
   refused queries do not count, failed ones do; (b) the budget is in memory per process, so it
   resets on restart and is per instance if the backend is ever scaled out; (c) a position jump is
@@ -125,35 +136,26 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
-1. Author: explain-back rows for steps 14, 21–25 and 27 (`docs/journal/2026-11-30.md`). Steps 14
-   and 21–25 were merged without them, which rule 3 does not allow; the rows for 13, 18, 19
-   and 20 are empty or thin too. Then merge #20. Merging `main`
-   into a branch on GitHub dropped explain-back rows twice (steps 24 and 25, restored in #20):
-   check the table after resolving conflicts in the journal.
+1. Author: explain-back rows for steps 14, 21–25, 27 and 28 (`docs/journal/`). Rule 3 needs them
+   before merge; the rows for 13, 18, 19 and 20 are empty or thin too. Merge #21 (the `state.md`
+   fix for #20); this branch's `state.md` already assumes it, so if #21 merges first there is no
+   conflict, and if this branch merges first #21 becomes a no-op to close.
 2. Step 26 (ADR-0002) is meant to be filled in after the Phase 7 sweep; the open decisions below
-   (threshold 2 c, cell-set query details) can go into it as "Proposed" earlier if you want.
-   The next code step is 28 (Activities API).
-3. Step 23 is on `main`, but `QueryBudgetMiddleware` is not on any route yet; step 28 puts it on discover behind
-   the session guard. `PositionPlausibility` needs the previous `PositionReport` (cell and time)
-   per user, which needs the same epoch/time column as `Release` (see 4.).
-   Step 24: new code that handles positions must not log them anyway; the scrubber is the safety
-   net. The harness (step 33) can reuse `CoordinateScrubber.containsCoordinate` for its own scans.
-   Step 25: the harness (step 35) adds the A/B swap symmetry; these tests cover RegionKit alone.
-4. The filter is not wired into the app yet: `ProfileController.saveProfile` still has the TODO
-   for `ProfileUpdate.userTexts`, so profile names are not filtered (rule 2). Wiring it needs a
-   `FieldError.Reason` for a match (UnhingedCore, without the term, so the filter cannot be probed),
-   the list path as a setting in `.env.example`, and a 422 test in `ProfileTests`. Do it with
-   step 28, which uses the same check for activities. The list is read from a path relative to the
-   working directory; the Dockerfile (step 47) must copy `config/`.
-5. Step 22 is on `main`; step 28 wires it into discover. Storing a `Release` needs the epoch next to the
-   cell (`users.home_cell` has only the cell): a migration in step 28. Compare cells by
-   position, not by index: cells of different grids are never neighbours in `Cell.isNeighbour`. Use
-   `Geohash.covering(around:radiusMetres:precision:)` for candidates, then filter by distance
-   between cell centres (exposé test P2).
-6. When RegionKit's release cache is wired into the app (step 28), `DELETE /me` must also
-   drop the user's in-memory state; today the app holds none.
-6. Phase 4 routes under `activities/:activityID/…` go behind `ActivityAccessMiddleware`. Other
-   users' `PublicProfile` (e.g. activity members) comes with them; it needs a rule for who may see
-   whom, at least "blocked users are invisible" (step 30).
+   (threshold 2 c, cell-set query, query budget, activities) can go into it as "Proposed" earlier
+   if you want.
+3. Step 29 (group chat): `GET /activities/:id/messages?after=`, members only, behind
+   `ActivityAccessMiddleware(role: .member)` like `GET /activities/:id`. Posting a message scans it
+   with the content filter and, on a match, stores the `possible_harassment` flag instead of
+   refusing (ADR-0003); the author never sees it. The `message_reviews` table and the review
+   endpoint (recipient keeps or reports) already exist from step 14.
+4. Step 30 (block and report): blocked users are invisible to each other and cannot join or
+   discover one another's activities. `discover`, `join` and `detail` in `ActivityController` must
+   filter blocked organisers, and `PublicProfile` of other members needs a "who may see whom" rule.
+   Decide the evidence-after-deletion question (below) here, in an ADR.
+5. `DELETE /me` holds no in-memory region state today, so nothing extra to drop; revisit if a
+   release cache is added. `PositionPlausibility` (step 23) is still not wired: `PUT /me/position`
+   could compare against the previous cell and time, but no column stores the previous report yet.
+6. Phase 5 (harness, steps 32–37) is the next large block after the safety layer: test control
+   plane, agents A and B, reference oracle, scenarios P1–P4 and N1–N5, adversary agents, CI job.
 7. When merging a stacked PR, first check that its base is still open. If the base is already
    merged, retarget the PR to `main` before merging (#6 and #11 got stranded this way).
