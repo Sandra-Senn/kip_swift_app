@@ -1,6 +1,7 @@
 import Fluent
 import FluentPostgresDriver
 import JWT
+import RegionKit
 import UnhingedCore
 import Vapor
 
@@ -23,6 +24,7 @@ public func configure(_ app: Application, database: DatabaseSettings? = nil) asy
     // every field error instead of a plain reason.
     app.middleware.use(ValidationFailureMiddleware())
 
+    app.regionQueryBudget = QueryBudget()
     app.authSettings = try AuthSettings.fromEnvironment(app.environment)
     app.jwt.apple.applicationIdentifier = app.authSettings.appleApplicationIdentifier
     try routes(app)
