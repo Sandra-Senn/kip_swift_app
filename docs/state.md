@@ -33,7 +33,7 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase2/xctvapor-tests` | #15 | `main` | Step 16 | Merged |
 | `phase3/regionkit-query` | #16 | `main` | Step 22 | Merged (explain-back entry still empty) |
 | `phase3/regionkit-budget` | #17 | `main` | Step 23 | Draft PR, tag `ai-draft/regionkit-budget`; waits for the explain-back entry |
-| `phase3/log-scrubbing` | (this PR) | `main` | Step 24; `Sources/Run/main.swift` bootstraps the scrubbing logger (own commit) | Draft PR, tag `ai-draft/log-scrubbing`; waits for the explain-back entry |
+| `phase3/log-scrubbing` | #18 | `main` | Step 24; `Sources/Run/main.swift` bootstraps the scrubbing logger (own commit) | Draft PR, tag `ai-draft/log-scrubbing`; waits for the explain-back entry |
 
 ## Steps
 
@@ -55,7 +55,7 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 21 | Sticky release: noise, snap, keep only the cell; 7-day epoch; `TestControlPlane` | done | `main` via #13 (explain-back entry missing; threshold decision open) |
 | 22 | Cell-set query: reach jitter, gap between cells, geohash candidates, stable order | done | `main` (explain-back entry missing) |
 | 23 | Query budget (30/h, 429 + Retry-After) and implausible position jumps | branch | `phase3/regionkit-budget`, PR #17 (explain-back entry missing) |
-| 24 | Log scrubbing: `ScrubbingLogHandler`, test L1 (logs and database) | branch | `phase3/log-scrubbing` (explain-back entry missing) |
+| 24 | Log scrubbing: `ScrubbingLogHandler`, test L1 (logs and database) | branch | `phase3/log-scrubbing`, PR #18 (explain-back entry missing) |
 | 25–26 | Metamorphic tests, ADR-0002 | open | |
 | 27–50 | Phases 4–9 | open | |
 
@@ -107,7 +107,7 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 1. Author: explain-back rows for steps 14 and 21–24 (`docs/journal/2026-11-30.md`). Steps 14, 21
    and 22 were merged without them, which rule 3 does not allow; the rows for 13, 18, 19 and 20
-   are empty or thin too. Then merge #17 and the step 24 PR.
+   are empty or thin too. Then merge #17 and #18.
 2. Step 23: `QueryBudgetMiddleware` is not on any route yet; step 28 puts it on discover behind
    the session guard. `PositionPlausibility` needs the previous `PositionReport` (cell and time)
    per user, which needs the same epoch/time column as `Release` (see 4.).
