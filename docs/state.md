@@ -4,7 +4,7 @@ Read this file and `docs/plan.md` before you start a plan step. Together they te
 what is done, what is in flight on which branch, and what comes next, without having to rediscover
 it from git history.
 
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-05
 
 Whoever finishes, stops or hands off a step updates this file in the same PR: the step's row in
 "Steps", the "Branches and PRs" table, and "Next". Keep entries short and factual; history belongs in
@@ -27,7 +27,9 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase3/regionkit-geohash` | #9 | `main` | Step 19 | Merged (explain-back entry still empty) |
 | `phase3/regionkit-laplace` | #10 | `main` | Step 20 | Merged (explain-back entry still empty) |
 | `phase3/regionkit-cache` | #11 | `phase3/regionkit-laplace` | Step 21, plus `Package.swift`: RegionKit gets the `TESTING` flag | **Merged into `phase3/regionkit-laplace` one minute after #10 went to `main`, so it is not on `main`.** Rescue: #13 (`chore/rescue-step-21`) |
-| `phase2/authz` | #12 | `main` | Step 14 | Draft PR, tag `ai-draft/authz`; waits for the explain-back entry |
+| `phase2/authz` | #12 | `main` | Step 14 | Merged (explain-back entry still empty) |
+| `chore/rescue-step-21` | #13 | `main` | Merges step 21 into `main` | Merged |
+| `phase3/regionkit-budget` | (this PR) | `main` | Step 23 | Draft PR, tag `ai-draft/regionkit-budget`; waits for the explain-back entry |
 
 ## Steps
 
@@ -39,14 +41,16 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 8–10 | Phase 1: CI workflows, iOS shell, release check | done | `main` |
 | 11–12 | DTOs, field allow-lists, Fluent models and migrations | done | `main` |
 | 13 | Auth: Sign in with Apple, sessions, 18+ gate, test-only sign-in | done | `main` |
-| 14 | Authorization middleware: membership, organiser, message review | branch | `phase2/authz` (explain-back entry missing) |
+| 14 | Authorization middleware: membership, organiser, message review | done | `main` (explain-back entry missing) |
 | 15–16 | Profile CRUD, XCTVapor tests | open | |
 | 17 | Projection WGS84 → LV95 / UTM | done | `main` |
 | 18 | Km grid with per-user HMAC origin offset | done | `main` (explain-back entry missing) |
 | 19 | Geohash index for released cells | done | `main` (explain-back entry missing) |
 | 20 | Planar Laplace sampler, Lambert W₋₁ | done | `main` (explain-back entry missing) |
-| 21 | Sticky release: noise, snap, keep only the cell; 7-day epoch; `TestControlPlane` | branch | `phase3/regionkit-laplace` via #11, not on `main` (explain-back entry missing) |
-| 22–26 | Rest of RegionKit | open | |
+| 21 | Sticky release: noise, snap, keep only the cell; 7-day epoch; `TestControlPlane` | done | `main` via #13 (explain-back entry missing) |
+| 22 | Cell-set query | branch | `phase3/regionkit-query`, PR #16 (other session) |
+| 23 | Query budget (30/h, 429 + Retry-After) and implausible position jumps | branch | `phase3/regionkit-budget` (explain-back entry missing) |
+| 24–26 | Rest of RegionKit | open | |
 | 27–50 | Phases 4–9 | open | |
 
 ## Checkpoints
@@ -54,17 +58,18 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 Where an unfinished step left off, so the next session can continue it. Delete a checkpoint when
 the step is done.
 
-- **Step 21:** stranded: #11 was merged into `phase3/regionkit-laplace` after #10 had gone to
-  `main`. Bring it to `main` by merging that branch (not rebasing, so `ai-draft/regionkit-cache`
-  stays an ancestor), as #7 did for #6. Still needed: the author's explain-back row and the
-  movement threshold decision below.
-- **Step 14:** draft done and tagged `ai-draft/authz`; 157 tests and format pass locally.
-  Still needed: the author's explain-back row, then mark the PR ready and merge it.
+None.
 
 ## Open decisions for the author
 
 Things an agent must not decide alone. Ask, then record the answer in an ADR or here.
 
+- **Query budget (step 23), to confirm in ADR-0002:** (a) 30 queries per account per sliding hour,
+  refused queries do not count, failed ones do; (b) the budget is in memory per process, so it
+  resets on restart and is per instance if the backend is ever scaled out; (c) a position jump is
+  implausible above 1000 km/h, measured from the previous cell centre minus the movement threshold
+  (2 c); what follows a flag (keep the previous release, rate-limit, log for moderation) is not
+  decided and not wired yet.
 - **Liability of the 18+ gate:** decided as a self-declared birth date (ADR-0005). Whether that
   is enough legally (terms of use, App Store age rating) is for the author to confirm with the
   supervisor or FHNW legal.
@@ -76,8 +81,10 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
-1. Author: explain-back rows for steps 14 and 21 (`docs/journal/2026-11-30.md`); merge #12 and
-   #13.
+0. Step 23: `QueryBudgetMiddleware` is not on any route yet; step 28 puts it on discover behind
+   the session guard. `PositionPlausibility` needs the previous `PositionReport` (cell and time)
+   per user, which needs the same epoch/time column as `Release` (see 2.).
+1. Author: explain-back rows for steps 14, 21, 22 and 23 (`docs/journal/2026-11-30.md`).
 2. Step 22 (cell-set query) builds on step 21; start it once step 21 is on `main`. Storing a `Release` needs the epoch next to the cell (`users.home_cell` has
    only the cell): a migration in step 22 or 28.
 3. Step 15 (profile CRUD and account deletion) builds on step 14. Profile routes act on
