@@ -27,6 +27,7 @@ final class FieldAllowListTests: XCTestCase {
         try assertAllowListMatches(Samples.detail)
         try assertAllowListMatches(Samples.message)
         try assertAllowListMatches(Samples.session)
+        try assertAllowListMatches(Samples.validationError)
     }
 
     /// Every coordinate-like field in an allow-list must be a meeting point,
@@ -34,7 +35,7 @@ final class FieldAllowListTests: XCTestCase {
     func testOnlyMeetingPointsMayHoldCoordinates() {
         let types: [any AllowListedResponse.Type] = [
             ActivitySummary.self, ActivityDetail.self, PublicProfile.self, Profile.self,
-            User.self, ChatMessage.self, AuthSession.self,
+            User.self, ChatMessage.self, AuthSession.self, ValidationErrorResponse.self,
         ]
         for type in types {
             let coordinateLike = type.allowedFieldPaths.filter(FieldAllowList.looksLikeCoordinate)
