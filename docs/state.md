@@ -4,7 +4,7 @@ Read this file and `docs/plan.md` before you start a plan step. Together they te
 what is done, what is in flight on which branch, and what comes next, without having to rediscover
 it from git history.
 
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-05
 
 Whoever finishes, stops or hands off a step updates this file in the same PR: the step's row in
 "Steps", the "Branches and PRs" table, and "Next". Keep entries short and factual; history belongs in
@@ -27,7 +27,8 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase3/regionkit-geohash` | #9 | `main` | Step 19 | Merged (explain-back entry still empty) |
 | `phase3/regionkit-laplace` | #10 | `main` | Step 20 | Merged (explain-back entry still empty) |
 | `phase3/regionkit-cache` | #11 | `phase3/regionkit-laplace` | Step 21, plus `Package.swift`: RegionKit gets the `TESTING` flag | **Merged into `phase3/regionkit-laplace` one minute after #10 went to `main`, so it is not on `main`.** Rescue: #13 (`chore/rescue-step-21`) |
-| `phase2/authz` | #12 | `main` | Step 14 | Draft PR, tag `ai-draft/authz`; waits for the explain-back entry |
+| `phase2/authz` | #12 | `main` | Step 14 | Merged (explain-back entry still empty) |
+| `phase3/regionkit-query` | #16 | `main` | Step 22 | Draft PR, tag `ai-draft/regionkit-query`; waits for the explain-back entry |
 
 ## Steps
 
@@ -46,7 +47,8 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 19 | Geohash index for released cells | done | `main` (explain-back entry missing) |
 | 20 | Planar Laplace sampler, Lambert W₋₁ | done | `main` (explain-back entry missing) |
 | 21 | Sticky release: noise, snap, keep only the cell; 7-day epoch; `TestControlPlane` | branch | `phase3/regionkit-laplace` via #11, not on `main` (explain-back entry missing) |
-| 22–26 | Rest of RegionKit | open | |
+| 22 | Cell-set query: reach jitter, gap between cells, geohash candidates, stable order | branch | `phase3/regionkit-query`, PR #16 (explain-back entry missing) |
+| 23–26 | Rest of RegionKit | open | |
 | 27–50 | Phases 4–9 | open | |
 
 ## Checkpoints
@@ -63,6 +65,13 @@ the step is done.
 
 ## Open decisions for the author
 
+- **Cell-set query (step 22), to confirm in ADR-0002:** (a) a target is in the set when the *gap*
+  between the two cells (closest points) is within R_eff, not the distance between centres, so
+  touching cells of different grids are always found (P2); (b) η is per organiser, not per activity,
+  so an organiser's several activities give no extra thresholds to compare; (c) a reach below the
+  viewer's own cell edge is refused, not raised silently; (d) the index stores the geohash of the
+  cell centre at precision 4.
+
 Things an agent must not decide alone. Ask, then record the answer in an ADR or here.
 
 - **Liability of the 18+ gate:** decided as a self-declared birth date (ADR-0005). Whether that
@@ -76,6 +85,11 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
+0. Step 22 (#16): the tag `ai-draft/regionkit-query` was first pushed by mistake onto `6e176b0` (a
+   `main` merge, no step 22 code) when the draft commit failed a hook; it was deleted within
+   minutes and set on the real draft `6af0172`. Step 28 wires the query into discover: store the
+   geohash of each activity's cell (`CellSetQuery.indexPrecision`) and the epoch next to the cell,
+   look up by prefix, filter with `includes`, sort with `ordered`.
 1. Author: explain-back rows for steps 14 and 21 (`docs/journal/2026-11-30.md`); merge #12 and
    #13.
 2. Step 22 (cell-set query) builds on step 21; start it once step 21 is on `main`. Storing a `Release` needs the epoch next to the cell (`users.home_cell` has
