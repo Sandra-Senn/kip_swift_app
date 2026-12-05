@@ -35,9 +35,7 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase3/regionkit-budget` | #17 | `main` | Step 23 | Merged (explain-back entry still empty) |
 | `phase3/log-scrubbing` | #18 | `main` | Step 24; `Sources/Run/main.swift` bootstraps the scrubbing logger (own commit) | Merged (explain-back entry still empty) |
 | `phase3/metamorphic` | #19 | `main` | Step 25; `docs/state.md` taken from #18 | Merged (explain-back entry still empty) |
-| `phase4/content-filter` | #20 | `main` | Step 27 | Merged (explain-back entry still empty; #21 corrects this file) |
-| `chore/state-after-20` | #21 | `main` | `docs/state.md`: #20 and step 27 merged | Open |
-| `phase4/activities` | none yet | `main` | Step 28; `PositionUpdate`, `RegionRelease`, `ActivityList`, `restrictedContent` in UnhingedCore | Local only, tag `ai-draft/activities` (local); not pushed yet |
+| `phase4/content-filter` | #20 | `main` | Step 27; `docs/state.md` taken from #19 | Merged (explain-back entry still empty) |
 
 ## Steps
 
@@ -62,9 +60,8 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 24 | Log scrubbing: `ScrubbingLogHandler`, test L1 (logs and database) | done | `main` (explain-back entry missing) |
 | 25 | Metamorphic tests: true distances, input order, result order, same seed, moving within the cell | done | `main` (explain-back entry missing) |
 | 26 | ADR-0002: c, ε, δ, epoch and budget | open | waits for the Phase 7 sweep (step 43) |
-| 27 | ContentFilter: normalisation, CH/EN illegal-activity list from `config/restricted-terms/ch-en.json`, adversarial and benign sets | done | `main` (explain-back entry missing) |
-| 28 | Activities API: `PUT /me/position` (sticky release), `POST /activities` (filter, organiser cell), discover (cell-set query), join, leave; profile text filtered | branch | `phase4/activities` (explain-back entry missing) |
-| 29–50 | Phases 4–9 | open | |
+| 27 | ContentFilter: normalisation, CH/EN illegal-activity list from `config/restricted-terms/ch-en.json`, adversarial and benign sets | done | `main` (explain-back entry missing; not wired into the app yet) |
+| 28–50 | Phases 4–9 | open | |
 
 ## Checkpoints
 
@@ -136,10 +133,11 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
-1. Author: explain-back rows for steps 14, 21–25, 27 and 28 (`docs/journal/`). Rule 3 needs them
-   before merge; the rows for 13, 18, 19 and 20 are empty or thin too. Merge #21 (the `state.md`
-   fix for #20); this branch's `state.md` already assumes it, so if #21 merges first there is no
-   conflict, and if this branch merges first #21 becomes a no-op to close.
+1. Author: explain-back rows for steps 14, 21–25 and 27 (`docs/journal/2026-11-30.md`). Steps 14,
+   21–25 and 27 were merged without them, which rule 3 does not allow; the rows for 13, 18, 19
+   and 20 are empty or thin too. Merging `main` into a branch on GitHub dropped explain-back rows
+   twice (steps 24 and 25, restored in #20): check the table after resolving conflicts in the
+   journal.
 2. Step 26 (ADR-0002) is meant to be filled in after the Phase 7 sweep; the open decisions below
    (threshold 2 c, cell-set query, query budget, activities) can go into it as "Proposed" earlier
    if you want.
