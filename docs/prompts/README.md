@@ -13,3 +13,4 @@ are flagged here so they can be found later.
 | 2026-12-05 | Claude Code | claude-opus-5-5 | Phase 4: ContentFilter, CH/EN list, adversarial and benign sets | 27 | no | |
 | 2026-12-05 | Claude Code | claude-opus-4-8 | Phase 4: Activities API (position, create, discover, join, leave), profile filtering | 28 | no | |
 | 2026-12-05 | Claude Code | claude-opus-4-8 | Phase 4: group chat (poll, post with scan-and-flag, recipient review) | 29 | no | |
+| 2026-12-05 | Claude Code | claude-opus-4-8 | Phase 4: block and report, moderator removal | 30 | no | |
