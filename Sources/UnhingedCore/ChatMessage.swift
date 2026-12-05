@@ -80,3 +80,16 @@ public struct ChatMessage: Hashable, Codable, Sendable, AllowListedResponse {
         "id", "activityID", "authorID", "body", "sentAt", "flag", "yourDecision",
     ]
 }
+
+/// A page of an activity's group chat, oldest message first (step 29). The
+/// client polls with the id of its last message to get the next page.
+public struct ChatPage: Hashable, Codable, Sendable, AllowListedResponse {
+    public var messages: [ChatMessage]
+
+    public init(messages: [ChatMessage]) {
+        self.messages = messages
+    }
+
+    public static let allowedFieldPaths: Set<String> =
+        FieldAllowList.nest(ChatMessage.allowedFieldPaths, under: "messages[]")
+}

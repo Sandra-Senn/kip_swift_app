@@ -37,7 +37,8 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase3/metamorphic` | #19 | `main` | Step 25; `docs/state.md` taken from #18 | Merged (explain-back entry still empty) |
 | `phase4/content-filter` | #20 | `main` | Step 27 | Merged (explain-back entry still empty; #21 corrects this file) |
 | `chore/state-after-20` | #21 | `main` | `docs/state.md`: #20 and step 27 merged | Open |
-| `phase4/activities` | none yet | `main` | Step 28; `PositionUpdate`, `RegionRelease`, `ActivityList`, `restrictedContent` in UnhingedCore | Local only, tag `ai-draft/activities` (local); not pushed yet |
+| `phase4/activities` | #22 | `main` | Step 28; `PositionUpdate`, `RegionRelease`, `ActivityList`, `restrictedContent` in UnhingedCore | Draft PR, tag `ai-draft/activities`; CI green; waits for the explain-back entry |
+| `phase4/group-chat` | none yet | `phase4/activities` | Step 29; `ChatPage` in UnhingedCore | Local only, stacked on #22, tag `ai-draft/group-chat` (local); not pushed yet |
 
 ## Steps
 
@@ -63,8 +64,9 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 25 | Metamorphic tests: true distances, input order, result order, same seed, moving within the cell | done | `main` (explain-back entry missing) |
 | 26 | ADR-0002: c, ε, δ, epoch and budget | open | waits for the Phase 7 sweep (step 43) |
 | 27 | ContentFilter: normalisation, CH/EN illegal-activity list from `config/restricted-terms/ch-en.json`, adversarial and benign sets | done | `main` (explain-back entry missing) |
-| 28 | Activities API: `PUT /me/position` (sticky release), `POST /activities` (filter, organiser cell), discover (cell-set query), join, leave; profile text filtered | branch | `phase4/activities` (explain-back entry missing) |
-| 29–50 | Phases 4–9 | open | |
+| 28 | Activities API: `PUT /me/position` (sticky release), `POST /activities` (filter, organiser cell), discover (cell-set query), join, leave; profile text filtered | branch | `phase4/activities`, PR #22 (CI green; explain-back entry missing) |
+| 29 | Group chat: poll `GET /activities/:id/messages?after=`, post (scanned, flagged not blocked), recipient review (keep/report) | branch | `phase4/group-chat`, stacked on #22 (explain-back entry missing) |
+| 30–50 | Phases 4–9 | open | |
 
 ## Checkpoints
 
@@ -98,6 +100,14 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
   WKT and EWKB. It lets through on purpose: a lone number with fewer than three decimals (about
   1 km), comma decimals (`46,948`) and geohashes. Confirm that this trade-off (fewer false
   positives in logs) is acceptable, or ask for stricter rules.
+
+- **Group chat (step 29):** (a) the poll cursor `after` is the id of the client's last message,
+  not a timestamp, because `.iso8601` drops sub-second precision and would drop or repeat
+  messages within a second. (b) Chat is scanned by the one default list (illegal activity), not
+  a separate harassment list; ADR-0003 names a harassment list, which is a config/scope
+  decision together with step 27(b). (c) A flagged message is still delivered and shown to
+  recipients; "report" only records a decision until the removal endpoint (step 30). (d) A
+  recipient may change keep↔report; the latest decision stands.
 
 - **Activities API (step 28):** (a) join succeeds only for an activity discoverable at R_max
   (100 km); unknown, past and out-of-reach all give the same 403, so join is not an oracle.
@@ -136,26 +146,22 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
-1. Author: explain-back rows for steps 14, 21–25, 27 and 28 (`docs/journal/`). Rule 3 needs them
-   before merge; the rows for 13, 18, 19 and 20 are empty or thin too. Merge #21 (the `state.md`
-   fix for #20); this branch's `state.md` already assumes it, so if #21 merges first there is no
-   conflict, and if this branch merges first #21 becomes a no-op to close.
-2. Step 26 (ADR-0002) is meant to be filled in after the Phase 7 sweep; the open decisions below
-   (threshold 2 c, cell-set query, query budget, activities) can go into it as "Proposed" earlier
-   if you want.
-3. Step 29 (group chat): `GET /activities/:id/messages?after=`, members only, behind
-   `ActivityAccessMiddleware(role: .member)` like `GET /activities/:id`. Posting a message scans it
-   with the content filter and, on a match, stores the `possible_harassment` flag instead of
-   refusing (ADR-0003); the author never sees it. The `message_reviews` table and the review
-   endpoint (recipient keeps or reports) already exist from step 14.
+1. Author: explain-back rows for steps 14, 21–25, 27, 28 and 29 (`docs/journal/`). Rule 3 needs
+   them before merge; the rows for 13, 18, 19 and 20 are empty or thin too.
+2. Merge the stack in order: #21 (`state.md` fix), then #22 (step 28), then step 29's PR. Step 29
+   is stacked on #22, so merge or retarget #22 first (see the stacked-PR note below).
+3. Step 26 (ADR-0002): fill in after the Phase 7 sweep; the open decisions below (threshold 2 c,
+   cell-set query, query budget, activities, group chat) can go in as "Proposed" earlier.
 4. Step 30 (block and report): blocked users are invisible to each other and cannot join or
-   discover one another's activities. `discover`, `join` and `detail` in `ActivityController` must
-   filter blocked organisers, and `PublicProfile` of other members needs a "who may see whom" rule.
-   Decide the evidence-after-deletion question (below) here, in an ADR.
-5. `DELETE /me` holds no in-memory region state today, so nothing extra to drop; revisit if a
-   release cache is added. `PositionPlausibility` (step 23) is still not wired: `PUT /me/position`
-   could compare against the previous cell and time, but no column stores the previous report yet.
-6. Phase 5 (harness, steps 32–37) is the next large block after the safety layer: test control
+   discover one another's activities, and cannot chat. `discover`, `join`, `detail` and the chat
+   must filter blocked pairs; `PublicProfile` of other members needs a "who may see whom" rule.
+   Add the admin remove endpoint that acts on a reported message (the `report` decision from
+   step 29 feeds it). Decide the evidence-after-deletion question (below) here, in an ADR.
+5. Step 31: XCTVapor tests for N1 (block), N4 (filter, done), N5 (IDOR, done for chat) and
+   monotonicity (adding a block never adds visibility).
+6. `PositionPlausibility` (step 23) is still not wired: `PUT /me/position` could compare against
+   the previous cell and time, but no column stores the previous report yet.
+7. Phase 5 (harness, steps 32–37) is the next large block after the safety layer: test control
    plane, agents A and B, reference oracle, scenarios P1–P4 and N1–N5, adversary agents, CI job.
-7. When merging a stacked PR, first check that its base is still open. If the base is already
+8. When merging a stacked PR, first check that its base is still open. If the base is already
    merged, retarget the PR to `main` before merging (#6 and #11 got stranded this way).

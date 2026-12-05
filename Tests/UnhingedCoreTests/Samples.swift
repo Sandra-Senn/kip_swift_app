@@ -37,6 +37,7 @@ enum Samples {
     static let detail = ActivityDetail(activity: summary, organiser: profile.publicView)
     static let release = RegionRelease(region: cell)
     static let activityList = ActivityList(activities: [summary])
+    static let chatPage = ChatPage(messages: [message])
 
     static let message = ChatMessage(
         id: ChatMessageID(), activityID: summary.id, authorID: profile.userID,
