@@ -6,6 +6,7 @@ func routes(_ app: Application) throws {
         ["status": "ok", "api": UnhingedCore.apiVersion]
     }
     try app.register(collection: AuthController())
+    try app.register(collection: ProfileController())
 
     #if TESTING
         if app.environment != .production {
