@@ -90,10 +90,14 @@ struct ActivityController: RouteCollection {
             throw ValidationFailure(errors: [FieldError("reach", .outOfRange)])
         }
         let query = try await cellSetQuery(for: userID, reach: reach, on: request)
+        // A blocked pair never see each other's activities (N1).
+        let hidden = try await Blocks.hiddenFrom(userID, on: request.db)
 
         var found: [(id: UUID, activity: ActivityModel)] = []
-        for activity in try await candidates(for: query, on: request.db)
-        where try query.includes(try region(of: activity), organiser: activity.$organiser.id) {
+        for activity in try await candidates(for: query, on: request.db) {
+            guard !hidden.contains(activity.$organiser.id),
+                try query.includes(try region(of: activity), organiser: activity.$organiser.id)
+            else { continue }
             found.append((try activity.requireID(), activity))
         }
         return ActivityList(
@@ -154,6 +158,8 @@ struct ActivityController: RouteCollection {
     @Sendable
     func detail(request: Request) async throws -> ActivityDetail {
         let activity = try request.activity
+        try await Blocks.requireNotBlocked(
+            try request.user.id.rawValue, fromOrganiserOf: activity, on: request.db)
         return ActivityDetail(
             activity: try activity.summary(),
             organiser: try await organiserProfile(activity.$organiser.id, on: request.db))
@@ -169,7 +175,8 @@ struct ActivityController: RouteCollection {
         // Unknown, past or out of reach: the same 403, so join cannot be
         // used to learn which activities exist or how far away they are.
         guard let activity = try await ActivityModel.find(activityID, on: request.db),
-            activity.startsAt > Date()
+            activity.startsAt > Date(),
+            !(try await Blocks.blocked(userID, activity.$organiser.id, on: request.db))
         else { throw Abort(.forbidden) }
 
         if activity.$organiser.id != userID,

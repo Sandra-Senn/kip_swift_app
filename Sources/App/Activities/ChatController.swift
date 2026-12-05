@@ -39,8 +39,10 @@ struct ChatController: RouteCollection {
 
     @Sendable
     func list(request: Request) async throws -> ChatPage {
-        let activityID = try request.activity.requireID()
         let viewer = try request.user.id
+        try await Blocks.requireNotBlocked(
+            viewer.rawValue, fromOrganiserOf: try request.activity, on: request.db)
+        let activityID = try request.activity.requireID()
 
         var query = ChatMessageModel.query(on: request.db)
             .filter(\.$activity.$id == activityID)
@@ -79,10 +81,12 @@ struct ChatController: RouteCollection {
 
     @Sendable
     func post(request: Request) async throws -> ChatMessage {
+        let author = try request.user.id
+        try await Blocks.requireNotBlocked(
+            author.rawValue, fromOrganiserOf: try request.activity, on: request.db)
         let message = try request.content.decode(NewChatMessage.self).validated()
         let flag = request.application.contentFilter.chatFlag(for: message)
         let activityID = try request.activity.requireID()
-        let author = try request.user.id
 
         let model = ChatMessageModel(
             activityID: activityID, authorID: author.rawValue, message: message, flag: flag)
@@ -95,8 +99,10 @@ struct ChatController: RouteCollection {
 
     @Sendable
     func review(request: Request) async throws -> ChatMessage {
-        let decision = try request.content.decode(FlaggedMessageReview.self).decision
         let reviewer = try request.user.id
+        try await Blocks.requireNotBlocked(
+            reviewer.rawValue, fromOrganiserOf: try request.activity, on: request.db)
+        let decision = try request.content.decode(FlaggedMessageReview.self).decision
         let message = try await ActivityAccess.messageToReview(
             try request.parameters.require("messageID", as: UUID.self),
             in: try request.activity, by: reviewer.rawValue, on: request.db)

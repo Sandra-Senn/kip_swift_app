@@ -84,7 +84,7 @@ final class SchemaTests: XCTestCase {
     func testEveryForeignKeyCascadesOnDelete() async throws {
         try await withTestApp { app in
             let keys = try await foreignKeys(app)
-            XCTAssertEqual(keys.count, 10, "a new foreign key: check it reaches users")
+            XCTAssertEqual(keys.count, 12, "a new foreign key: check it reaches users")
             XCTAssertEqual(keys.filter { $0.value != "CASCADE" }, [:])
         }
     }
@@ -107,7 +107,7 @@ final class SchemaTests: XCTestCase {
                 tables,
                 [
                     "users", "user_skills", "activities", "activity_members", "chat_messages",
-                    "message_reviews", "user_identities", "sessions",
+                    "message_reviews", "user_identities", "sessions", "blocks",
                 ])
         }
     }
