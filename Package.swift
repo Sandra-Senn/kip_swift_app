@@ -37,7 +37,8 @@ let package = Package(
         // Region mechanism: km grid, noise, per-user shift, sticky cache.
         .target(
             name: "RegionKit",
-            dependencies: [.product(name: "Crypto", package: "swift-crypto")]
+            dependencies: [.product(name: "Crypto", package: "swift-crypto")],
+            swiftSettings: testingFlag
         ),
 
         // Text normalisation and restricted-term matching.
