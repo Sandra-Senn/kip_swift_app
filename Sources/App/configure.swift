@@ -31,5 +31,18 @@ public func configure(_ app: Application, database: DatabaseSettings? = nil) asy
         workingDirectory: app.directory.workingDirectory)
     app.authSettings = try AuthSettings.fromEnvironment(app.environment)
     app.jwt.apple.applicationIdentifier = app.authSettings.appleApplicationIdentifier
+
+    #if TESTING
+        // Outside production, drive the region mechanism from the test
+        // control plane's clock and seed, so the harness and tests fix time
+        // and noise. The key stays the one loaded above. Never a release
+        // build (`TESTING`); the release check guards the markers (rule 1).
+        if app.environment != .production {
+            let clock = TestClock()
+            app.testClock = clock
+            app.regions = RegionService(key: app.regions.key, controlPlane: clock)
+        }
+    #endif
+
     try routes(app)
 }
