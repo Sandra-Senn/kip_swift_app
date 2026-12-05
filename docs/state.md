@@ -26,9 +26,10 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase3/regionkit-grid` | #8 | `main` | Step 18 | Merged (explain-back entry still empty) |
 | `phase3/regionkit-geohash` | #9 | `main` | Step 19 | Merged (explain-back entry still empty) |
 | `phase3/regionkit-laplace` | #10 | `main` | Step 20 | Merged (explain-back entry still empty) |
-| `phase3/regionkit-cache` | #11 | `phase3/regionkit-laplace` | Step 21, plus `Package.swift`: RegionKit gets the `TESTING` flag | **Merged into `phase3/regionkit-laplace` one minute after #10 went to `main`, so it is not on `main`.** Rescue: #13 (`chore/rescue-step-21`) |
+| `phase3/regionkit-cache` | #11 | `phase3/regionkit-laplace` | Step 21, plus `Package.swift`: RegionKit gets the `TESTING` flag | Merged into `phase3/regionkit-laplace` one minute after #10 went to `main`; brought to `main` by #13 |
 | `phase2/authz` | #12 | `main` | Step 14 | Merged (explain-back entry still empty) |
-| `phase3/regionkit-query` | #16 | `main` | Step 22 | Draft PR, tag `ai-draft/regionkit-query`; waits for the explain-back entry |
+| `chore/rescue-step-21` | #13 | `main` | Merges `phase3/regionkit-laplace` (step 21 from #11) into `main` | Merged (explain-back entry still empty) |
+| `phase2/profile` | #14 | `main` | Step 15; `ValidationErrorResponse` in UnhingedCore | Open |
 
 ## Steps
 
@@ -40,15 +41,15 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 8–10 | Phase 1: CI workflows, iOS shell, release check | done | `main` |
 | 11–12 | DTOs, field allow-lists, Fluent models and migrations | done | `main` |
 | 13 | Auth: Sign in with Apple, sessions, 18+ gate, test-only sign-in | done | `main` |
-| 14 | Authorization middleware: membership, organiser, message review | branch | `phase2/authz` (explain-back entry missing) |
-| 15–16 | Profile CRUD, XCTVapor tests | open | |
+| 14 | Authorization middleware: membership, organiser, message review | done | `main` (explain-back entry missing) |
+| 15 | Profile save (`PUT /me/profile`), account deletion (`DELETE /me`), 422 with every field error | branch | `phase2/profile`, PR #14 |
+| 16 | XCTVapor tests: 401, 403, deletion cascades | open | |
 | 17 | Projection WGS84 → LV95 / UTM | done | `main` |
 | 18 | Km grid with per-user HMAC origin offset | done | `main` (explain-back entry missing) |
 | 19 | Geohash index for released cells | done | `main` (explain-back entry missing) |
 | 20 | Planar Laplace sampler, Lambert W₋₁ | done | `main` (explain-back entry missing) |
-| 21 | Sticky release: noise, snap, keep only the cell; 7-day epoch; `TestControlPlane` | branch | `phase3/regionkit-laplace` via #11, not on `main` (explain-back entry missing) |
-| 22 | Cell-set query: reach jitter, gap between cells, geohash candidates, stable order | branch | `phase3/regionkit-query`, PR #16 (explain-back entry missing) |
-| 23–26 | Rest of RegionKit | open | |
+| 21 | Sticky release: noise, snap, keep only the cell; 7-day epoch; `TestControlPlane` | done | `main` via #13 (explain-back entry missing; threshold decision open) |
+| 22–26 | Rest of RegionKit | open | |
 | 27–50 | Phases 4–9 | open | |
 
 ## Checkpoints
@@ -56,12 +57,7 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 Where an unfinished step left off, so the next session can continue it. Delete a checkpoint when
 the step is done.
 
-- **Step 21:** stranded: #11 was merged into `phase3/regionkit-laplace` after #10 had gone to
-  `main`. Bring it to `main` by merging that branch (not rebasing, so `ai-draft/regionkit-cache`
-  stays an ancestor), as #7 did for #6. Still needed: the author's explain-back row and the
-  movement threshold decision below.
-- **Step 14:** draft done and tagged `ai-draft/authz`; 157 tests and format pass locally.
-  Still needed: the author's explain-back row, then mark the PR ready and merge it.
+None.
 
 ## Open decisions for the author
 
@@ -82,26 +78,40 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
   to about 1.2 c from it. With a threshold of c, 43 of 2000 stationary test users redrew, and every
   redraw is another release an attacker can average (exposé A3). The draft uses 2 c (< 0.1 %
   redraws); a moving user then gets a new cell after about 2–3 c. Confirm or change in ADR-0002.
+  Step 21 is on `main` with 2 c.
+- **Revoking Sign in with Apple on account deletion (step 15):** Apple's App Review Guidelines
+  (5.1.1(v)) expect an app with Sign in with Apple to revoke the user's Apple tokens when the account
+  is deleted. The server keeps no Apple refresh token, so `DELETE /me` cannot revoke anything. Either
+  the app sends an authorization code at deletion and the server calls Apple's revoke endpoint
+  (needs a client secret signed with the team's key), or this is accepted as out of scope while
+  release stays out of scope (exposé appendix D). Decide before Phase 8.
+- **Evidence after a reported user deletes the account (step 15):** deletion removes the user's
+  chat messages, so a harasser can erase what was reported, and a new sign-in with the same Apple ID
+  starts a clean account. nDSG asks for deletion; safety (risk R2, ADR-0003 reporting) would
+  keep reported messages and a hash of the Apple `sub` for a limited time. Decide with step 30
+  (block and report), record in an ADR.
 
 ## Next
 
-0. Step 22 (#16): the tag `ai-draft/regionkit-query` was first pushed by mistake onto `6e176b0` (a
-   `main` merge, no step 22 code) when the draft commit failed a hook; it was deleted within
-   minutes and set on the real draft `6af0172`. Step 28 wires the query into discover: store the
-   geohash of each activity's cell (`CellSetQuery.indexPrecision`) and the epoch next to the cell,
-   look up by prefix, filter with `includes`, sort with `ordered`.
-1. Author: explain-back rows for steps 14 and 21 (`docs/journal/2026-11-30.md`); merge #12 and
-   #13.
-2. Step 22 (cell-set query) builds on step 21; start it once step 21 is on `main`. Storing a `Release` needs the epoch next to the cell (`users.home_cell` has
-   only the cell): a migration in step 22 or 28.
-3. Step 15 (profile CRUD and account deletion) builds on step 14. Profile routes act on
-   `request.user` and take no user ID in the path, so there is no ID to guess. Phase 4 routes
-   under `activities/:activityID/…` go behind `ActivityAccessMiddleware`.
-4. Step 22 (cell-set query) must compare cells by position, not by index: cells of different
-   grids (other user's offset, other UTM zone, LV95 vs UTM at the Swiss border) are never
-   neighbours in `Cell.isNeighbour`. Use `Geohash.covering(around:radiusMetres:precision:)` for
-   candidates, then filter by distance between cell centres (exposé test P2).
-5. When merging a stacked PR, first check that its base is still open. If the base is already
-   merged, retarget the PR to `main` before merging (#6 got stranded this way).
-6. Author: the explain-back rows for steps 13 (sessions), 18, 19 and 20 are empty or thin
-   although all are merged; worth filling before the week's journal is closed.
+1. Author: review and merge #14 (step 15). It is not security-critical (no `ai-draft/*` tag), but
+   it deletes data.
+2. Author: explain-back rows for steps 14 and 21 (`docs/journal/2026-11-30.md`). Both were merged
+   without them, which rule 3 does not allow; the rows for 13, 18, 19 and 20 are empty or thin too.
+3. Step 16 (XCTVapor tests): 401 and deletion cascades are covered in
+   `Tests/AppTests/ProfileTests.swift`, 403 on foreign activities in
+   `Tests/AppTests/AuthorizationTests.swift`. What is left: a test that walks every registered
+   route without a session and expects 401, so a new route cannot forget the guard.
+4. Step 27 (content filter) must refuse profile text: `ProfileController.saveProfile` has a
+   TODO for `ProfileUpdate.userTexts`. Until then profile names are not filtered (rule 2).
+5. Step 22 (cell-set query) builds on step 21. Storing a `Release` needs the epoch next to the
+   cell (`users.home_cell` has only the cell): a migration in step 22 or 28. Compare cells by
+   position, not by index: cells of different grids are never neighbours in `Cell.isNeighbour`. Use
+   `Geohash.covering(around:radiusMetres:precision:)` for candidates, then filter by distance
+   between cell centres (exposé test P2).
+6. When RegionKit's release cache is wired into the app (step 22 or 28), `DELETE /me` must also
+   drop the user's in-memory state; today the app holds none.
+7. Phase 4 routes under `activities/:activityID/…` go behind `ActivityAccessMiddleware`. Other
+   users' `PublicProfile` (e.g. activity members) comes with them; it needs a rule for who may see
+   whom, at least "blocked users are invisible" (step 30).
+8. When merging a stacked PR, first check that its base is still open. If the base is already
+   merged, retarget the PR to `main` before merging (#6 and #11 got stranded this way).
