@@ -22,6 +22,9 @@ final class UserModel: Model, @unchecked Sendable {
     /// The epoch `homeCell` was drawn in. A cell from an older epoch is
     /// stale and replaced at the next position update.
     @OptionalField(key: "home_epoch") var homeEpoch: Int?
+    /// A moderator may use the `/admin` routes (step 30). Set in the
+    /// database, not through any API; false for every account by default.
+    @Field(key: "is_moderator") var isModerator: Bool
     @Timestamp(key: "created_at", on: .create) var createdAt: Date?
 
     @Children(for: \.$user) var skills: [UserSkillModel]
@@ -32,6 +35,7 @@ final class UserModel: Model, @unchecked Sendable {
         self.id = id
         self.displayName = displayName
         self.countries = countries
+        self.isModerator = false
     }
 }
 
@@ -249,5 +253,25 @@ extension ChatMessageModel {
                     try decode(MessageFlag.self, $0, table: Self.schema, column: "flag")
                 },
             yourDecision: isAuthor ? nil : decision)
+    }
+}
+
+/// One user blocking another (step 30). The effect is symmetric: if either
+/// of a pair blocked the other, they are invisible to each other and cannot
+/// join or chat (exposé N1). The row records only who did the blocking, so a
+/// moderator could tell the two apart; the blocked user is never told.
+final class BlockModel: Model, @unchecked Sendable {
+    static let schema = "blocks"
+
+    @ID(key: .id) var id: UUID?
+    @Parent(key: "blocker_id") var blocker: UserModel
+    @Parent(key: "blocked_id") var blocked: UserModel
+    @Timestamp(key: "created_at", on: .create) var createdAt: Date?
+
+    init() {}
+
+    init(blockerID: UUID, blockedID: UUID) {
+        self.$blocker.id = blockerID
+        self.$blocked.id = blockedID
     }
 }
