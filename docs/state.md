@@ -61,6 +61,13 @@ None.
 
 ## Open decisions for the author
 
+- **Cell-set query (step 22), to confirm in ADR-0002:** (a) a target is in the set when the *gap*
+  between the two cells (closest points) is within R_eff, not the distance between centres, so
+  touching cells of different grids are always found (P2); (b) η is per organiser, not per activity,
+  so an organiser's several activities give no extra thresholds to compare; (c) a reach below the
+  viewer's own cell edge is refused, not raised silently; (d) the index stores the geohash of the
+  cell centre at precision 4.
+
 Things an agent must not decide alone. Ask, then record the answer in an ADR or here.
 
 - **Liability of the 18+ gate:** decided as a self-declared birth date (ADR-0005). Whether that
