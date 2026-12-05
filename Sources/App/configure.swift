@@ -20,6 +20,10 @@ public func configure(_ app: Application, database: DatabaseSettings? = nil) asy
     ContentConfiguration.global.use(encoder: UnhingedJSON.makeEncoder(), for: .json)
     ContentConfiguration.global.use(decoder: UnhingedJSON.makeDecoder(), for: .json)
 
+    // Inside Vapor's ErrorMiddleware: validation errors become a 422 with
+    // every field error instead of a plain reason.
+    app.middleware.use(ValidationFailureMiddleware())
+
     app.regionQueryBudget = QueryBudget()
     app.authSettings = try AuthSettings.fromEnvironment(app.environment)
     app.jwt.apple.applicationIdentifier = app.authSettings.appleApplicationIdentifier

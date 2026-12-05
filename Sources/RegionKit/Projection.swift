@@ -65,6 +65,13 @@ public enum Projector {
         {
             return .lv95
         }
+        return try utm(for: point)
+    }
+
+    /// The UTM zone of a position, also inside Switzerland (for comparing
+    /// cells of different projections in one plane, step 22).
+    static func utm(for point: GeoPoint) throws(ProjectionError) -> Projection {
+        guard utmLatitudes.contains(point.latitude) else { throw .outsideSupportedArea }
         let zone = min(60, Int(((point.longitude + 180) / 6).rounded(.down)) + 1)
         return .utm(zone: zone, hemisphere: point.latitude >= 0 ? .north : .south)
     }
