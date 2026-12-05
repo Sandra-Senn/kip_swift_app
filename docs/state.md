@@ -29,7 +29,7 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase3/regionkit-cache` | #11 | `phase3/regionkit-laplace` | Step 21, plus `Package.swift`: RegionKit gets the `TESTING` flag | **Merged into `phase3/regionkit-laplace` one minute after #10 went to `main`, so it is not on `main`.** Rescue: #13 (`chore/rescue-step-21`) |
 | `phase2/authz` | #12 | `main` | Step 14 | Merged (explain-back entry still empty) |
 | `chore/rescue-step-21` | #13 | `main` | Merges step 21 into `main` | Merged |
-| `phase3/regionkit-budget` | (this PR) | `main` | Step 23 | Draft PR, tag `ai-draft/regionkit-budget`; waits for the explain-back entry |
+| `phase3/regionkit-budget` | #17 | `main` | Step 23 | Draft PR, tag `ai-draft/regionkit-budget`; waits for the explain-back entry |
 
 ## Steps
 
@@ -49,7 +49,7 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 20 | Planar Laplace sampler, Lambert W₋₁ | done | `main` (explain-back entry missing) |
 | 21 | Sticky release: noise, snap, keep only the cell; 7-day epoch; `TestControlPlane` | done | `main` via #13 (explain-back entry missing) |
 | 22 | Cell-set query | branch | `phase3/regionkit-query`, PR #16 (other session) |
-| 23 | Query budget (30/h, 429 + Retry-After) and implausible position jumps | branch | `phase3/regionkit-budget` (explain-back entry missing) |
+| 23 | Query budget (30/h, 429 + Retry-After) and implausible position jumps | branch | `phase3/regionkit-budget`, PR #17 (explain-back entry missing) |
 | 24–26 | Rest of RegionKit | open | |
 | 27–50 | Phases 4–9 | open | |
 
