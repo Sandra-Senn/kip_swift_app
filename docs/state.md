@@ -33,8 +33,6 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase2/xctvapor-tests` | #15 | `main` | Step 16 | Merged |
 | `phase3/regionkit-query` | #16 | `main` | Step 22 | Merged (explain-back entry still empty) |
 | `phase3/regionkit-budget` | #17 | `main` | Step 23 | Draft PR, tag `ai-draft/regionkit-budget`; waits for the explain-back entry |
-| `phase3/log-scrubbing` | #18 | `main` | Step 24; `Sources/Run/main.swift` bootstraps the scrubbing logger (own commit) | Draft PR, tag `ai-draft/log-scrubbing`; waits for the explain-back entry |
-| `phase3/metamorphic` | #19 | `main` | Step 25; `docs/state.md` taken from #18 | Draft PR, tag `ai-draft/regionkit-metamorphic`; waits for the explain-back entry |
 
 ## Steps
 
@@ -56,9 +54,7 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 21 | Sticky release: noise, snap, keep only the cell; 7-day epoch; `TestControlPlane` | done | `main` via #13 (explain-back entry missing; threshold decision open) |
 | 22 | Cell-set query: reach jitter, gap between cells, geohash candidates, stable order | done | `main` (explain-back entry missing) |
 | 23 | Query budget (30/h, 429 + Retry-After) and implausible position jumps | branch | `phase3/regionkit-budget`, PR #17 (explain-back entry missing) |
-| 24 | Log scrubbing: `ScrubbingLogHandler`, test L1 (logs and database) | branch | `phase3/log-scrubbing`, PR #18 (explain-back entry missing) |
-| 25 | Metamorphic tests: true distances, input order, result order, same seed, moving within the cell | branch | `phase3/metamorphic`, PR #19 (explain-back entry missing) |
-| 26 | ADR-0002: c, ε, δ, epoch and budget | open | waits for the Phase 7 sweep (step 43) |
+| 24–26 | Rest of RegionKit | open | |
 | 27–50 | Phases 4–9 | open | |
 
 ## Checkpoints
@@ -79,11 +75,12 @@ None.
 
 Things an agent must not decide alone. Ask, then record the answer in an ADR or here.
 
-- **Log scrubbing (step 24):** the scrubber redacts any number with three or more decimals (about
-  100 m), pairs with two or more, named values (`lat=`), degrees/minutes/seconds, LV95/UTM metres,
-  WKT and EWKB. It lets through on purpose: a lone number with fewer than three decimals (about
-  1 km), comma decimals (`46,948`) and geohashes. Confirm that this trade-off (fewer false
-  positives in logs) is acceptable, or ask for stricter rules.
+- **Query budget (step 23), to confirm in ADR-0002:** (a) 30 queries per account per sliding hour,
+  refused queries do not count, failed ones do; (b) the budget is in memory per process, so it
+  resets on restart and is per instance if the backend is ever scaled out; (c) a position jump is
+  implausible above 1000 km/h, measured from the previous cell centre minus the movement threshold
+  (2 c); what follows a flag (keep the previous release, rate-limit, log for moderation) is not
+  decided and not wired yet.
 - **Liability of the 18+ gate:** decided as a self-declared birth date (ADR-0005). Whether that
   is enough legally (terms of use, App Store age rating) is for the author to confirm with the
   supervisor or FHNW legal.
@@ -107,30 +104,23 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
-1. Author: explain-back rows for steps 14 and 21–25 (`docs/journal/2026-11-30.md`). Steps 14, 21
-   and 22 were merged without them, which rule 3 does not allow; the rows for 13, 18, 19 and 20
-   are empty or thin too. Then merge #17, #18 and #19. All three add lines to the same journal
-   week and to this file, so expect small conflicts there.
-2. Step 26 (ADR-0002) is meant to be filled in after the Phase 7 sweep; the open decisions below
-   (threshold 2 c, cell-set query details) can go into it as "Proposed" earlier if you want. The
-   next code step is 27 (ContentFilter, AI draft, tagged).
-3. Step 23: `QueryBudgetMiddleware` is not on any route yet; step 28 puts it on discover behind
+1. Author: explain-back rows for steps 14, 21, 22 and 23 (`docs/journal/2026-11-30.md`). Steps
+   14, 21 and 22 were merged without them, which rule 3 does not allow; the rows for 13, 18, 19 and
+   20 are empty or thin too. Then merge #17.
+2. Step 23: `QueryBudgetMiddleware` is not on any route yet; step 28 puts it on discover behind
    the session guard. `PositionPlausibility` needs the previous `PositionReport` (cell and time)
    per user, which needs the same epoch/time column as `Release` (see 4.).
-   Step 24: new code that handles positions must not log them anyway; the scrubber is the safety
-   net. The harness (step 33) can reuse `CoordinateScrubber.containsCoordinate` for its own scans.
-   Step 25: the harness (step 35) adds the A/B swap symmetry; these tests cover RegionKit alone.
-4. Step 27 (content filter) must refuse profile text: `ProfileController.saveProfile` has a
+3. Step 27 (content filter) must refuse profile text: `ProfileController.saveProfile` has a
    TODO for `ProfileUpdate.userTexts`. Until then profile names are not filtered (rule 2).
-5. Step 22 is on `main`; step 28 wires it into discover. Storing a `Release` needs the epoch next to the
+4. Step 22 is on `main`; step 28 wires it into discover. Storing a `Release` needs the epoch next to the
    cell (`users.home_cell` has only the cell): a migration in step 28. Compare cells by
    position, not by index: cells of different grids are never neighbours in `Cell.isNeighbour`. Use
    `Geohash.covering(around:radiusMetres:precision:)` for candidates, then filter by distance
    between cell centres (exposé test P2).
-6. When RegionKit's release cache is wired into the app (step 28), `DELETE /me` must also
+5. When RegionKit's release cache is wired into the app (step 28), `DELETE /me` must also
    drop the user's in-memory state; today the app holds none.
-7. Phase 4 routes under `activities/:activityID/…` go behind `ActivityAccessMiddleware`. Other
+6. Phase 4 routes under `activities/:activityID/…` go behind `ActivityAccessMiddleware`. Other
    users' `PublicProfile` (e.g. activity members) comes with them; it needs a rule for who may see
    whom, at least "blocked users are invisible" (step 30).
-8. When merging a stacked PR, first check that its base is still open. If the base is already
+7. When merging a stacked PR, first check that its base is still open. If the base is already
    merged, retarget the PR to `main` before merging (#6 and #11 got stranded this way).
