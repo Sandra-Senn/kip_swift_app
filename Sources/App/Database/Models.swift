@@ -19,6 +19,9 @@ final class UserModel: Model, @unchecked Sendable {
     @Field(key: "countries") var countries: [String]
     /// The released region cell (Phase 3), never a position.
     @OptionalField(key: "home_cell") var homeCell: String?
+    /// The epoch `homeCell` was drawn in. A cell from an older epoch is
+    /// stale and replaced at the next position update.
+    @OptionalField(key: "home_epoch") var homeEpoch: Int?
     @Timestamp(key: "created_at", on: .create) var createdAt: Date?
 
     @Children(for: \.$user) var skills: [UserSkillModel]
@@ -68,6 +71,10 @@ final class ActivityModel: Model, @unchecked Sendable {
     @Field(key: "meeting_label") var meetingLabel: String
     /// The organiser's released region cell when the activity was created.
     @Field(key: "region_cell") var regionCell: String
+    /// Geohash of the centre of `regionCell` at `CellSetQuery.indexPrecision`,
+    /// the index discover looks activities up by. Set by `POST /activities`;
+    /// an activity without it is never discovered.
+    @OptionalField(key: "region_geohash") var regionGeohash: String?
     @Timestamp(key: "created_at", on: .create) var createdAt: Date?
     // "meeting_location" (PostGIS geography) is computed by the database
     // from latitude and longitude and is only used in queries.

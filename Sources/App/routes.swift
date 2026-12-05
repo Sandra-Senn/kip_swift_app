@@ -7,6 +7,8 @@ func routes(_ app: Application) throws {
     }
     try app.register(collection: AuthController())
     try app.register(collection: ProfileController())
+    try app.register(collection: PositionController())
+    try app.register(collection: ActivityController())
 
     #if TESTING
         if app.environment != .production {

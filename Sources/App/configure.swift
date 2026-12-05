@@ -1,3 +1,4 @@
+import ContentFilter
 import Fluent
 import FluentPostgresDriver
 import JWT
@@ -25,6 +26,9 @@ public func configure(_ app: Application, database: DatabaseSettings? = nil) asy
     app.middleware.use(ValidationFailureMiddleware())
 
     app.regionQueryBudget = QueryBudget()
+    app.regions = try RegionService.fromEnvironment(app.environment)
+    app.contentFilter = try ContentFilter.fromEnvironment(
+        workingDirectory: app.directory.workingDirectory)
     app.authSettings = try AuthSettings.fromEnvironment(app.environment)
     app.jwt.apple.applicationIdentifier = app.authSettings.appleApplicationIdentifier
     try routes(app)
