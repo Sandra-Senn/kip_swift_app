@@ -43,6 +43,20 @@ enum Samples {
     static let session = AuthSession(
         token: "x7Qm-session-token", expiresAt: now.addingTimeInterval(30 * 86_400), user: user)
 
+    /// One error of every reason, so the encoding shows every reason's keys.
+    static let validationError = ValidationErrorResponse(
+        ValidationFailure(errors: [
+            FieldError("displayName", .tooShort(min: 1)),
+            FieldError("displayName", .tooLong(max: 40)),
+            FieldError("title", .invalidCharacters),
+            FieldError("countries", .duplicate),
+            FieldError("skills", .tooMany(max: 5)),
+            FieldError("meetingPoint.latitude", .outOfRange),
+            FieldError("startsAt", .notInFuture),
+            FieldError("skills[0].otherName", .required),
+            FieldError("skills[1].otherName", .notAllowed),
+        ]))
+
     static func encode(_ value: some Encodable) throws -> Data {
         try UnhingedJSON.makeEncoder().encode(value)
     }

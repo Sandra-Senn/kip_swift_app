@@ -42,6 +42,32 @@ public struct ValidationFailure: Error, Hashable, Sendable {
     public let errors: [FieldError]
 }
 
+/// The body of a 422 for a request that fails validation. It lists every
+/// field error, and has the same `error` and `reason` keys as every other
+/// error body of the server.
+public struct ValidationErrorResponse: Hashable, Codable, Sendable, AllowListedResponse {
+    public var error: Bool
+    public var reason: String
+    public var errors: [FieldError]
+
+    public init(_ failure: ValidationFailure) {
+        self.error = true
+        self.reason = "Invalid request"
+        self.errors = failure.errors
+    }
+
+    /// `FieldError.Reason` encodes as an object with one key, the case name,
+    /// holding the associated values (`{"tooLong": {"max": 40}}`).
+    public static let allowedFieldPaths: Set<String> = [
+        "error", "reason", "errors[].field",
+        "errors[].reason.tooShort.min", "errors[].reason.tooLong.max",
+        "errors[].reason.invalidCharacters", "errors[].reason.duplicate",
+        "errors[].reason.tooMany.max", "errors[].reason.outOfRange",
+        "errors[].reason.notInFuture", "errors[].reason.required",
+        "errors[].reason.notAllowed",
+    ]
+}
+
 /// Collects field errors while a request is checked.
 struct Validator {
     private(set) var errors: [FieldError] = []
