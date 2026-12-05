@@ -52,6 +52,51 @@ final class SchemaTests: XCTestCase {
         }
     }
 
+    /// Foreign keys in the current schema as "table.column → delete rule".
+    private func foreignKeys(_ app: Application) async throws -> [String: String] {
+        let schema = try await app.currentSchema()
+        let rows = try await app.sql.raw(
+            """
+            SELECT kcu.table_name, kcu.column_name, rc.delete_rule
+            FROM information_schema.referential_constraints rc
+            JOIN information_schema.key_column_usage kcu
+              ON kcu.constraint_schema = rc.constraint_schema
+             AND kcu.constraint_name = rc.constraint_name
+            WHERE rc.constraint_schema = \(bind: schema)
+            """
+        ).all()
+        var keys: [String: String] = [:]
+        for row in rows {
+            let table = try row.decode(column: "table_name", as: String.self)
+            let column = try row.decode(column: "column_name", as: String.self)
+            keys["\(table).\(column)"] = try row.decode(column: "delete_rule", as: String.self)
+        }
+        return keys
+    }
+
+    /// Step 16, account deletion (nDSG): `DELETE /me` deletes one row in
+    /// `users` and relies on the cascades. A foreign key without
+    /// `ON DELETE CASCADE` would either block the deletion or keep rows of a
+    /// deleted user, so a new table must cascade or be decided on explicitly.
+    func testEveryForeignKeyCascadesOnDelete() async throws {
+        try await withTestApp { app in
+            let keys = try await foreignKeys(app)
+            XCTAssertEqual(keys.count, 10, "a new foreign key: check it reaches users")
+            XCTAssertEqual(keys.filter { $0.value != "CASCADE" }, [:])
+        }
+    }
+
+    /// The check above sees a foreign key that does not cascade.
+    func testForeignKeyCheckSeesANonCascadingKey() async throws {
+        try await withTestApp { app in
+            try await app.sql.raw(
+                "CREATE TABLE notes (id uuid PRIMARY KEY, user_id uuid REFERENCES users (id))"
+            ).run()
+            let keys = try await foreignKeys(app)
+            XCTAssertEqual(keys["notes.user_id"], "NO ACTION")
+        }
+    }
+
     func testExpectedTablesExist() async throws {
         try await withTestApp { app in
             let tables = Set(try await columns(app).map(\.table))
