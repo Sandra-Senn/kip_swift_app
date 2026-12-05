@@ -35,6 +35,8 @@ enum Samples {
         startsAt: now.addingTimeInterval(86_400), meetingPoint: meetingPoint, region: cell)
 
     static let detail = ActivityDetail(activity: summary, organiser: profile.publicView)
+    static let release = RegionRelease(region: cell)
+    static let activityList = ActivityList(activities: [summary])
 
     static let message = ChatMessage(
         id: ChatMessageID(), activityID: summary.id, authorID: profile.userID,
@@ -55,6 +57,7 @@ enum Samples {
             FieldError("startsAt", .notInFuture),
             FieldError("skills[0].otherName", .required),
             FieldError("skills[1].otherName", .notAllowed),
+            FieldError("title", .restrictedContent),
         ]))
 
     static func encode(_ value: some Encodable) throws -> Data {

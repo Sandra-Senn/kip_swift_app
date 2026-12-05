@@ -25,6 +25,9 @@ public struct FieldError: Hashable, Sendable, Codable {
         case notInFuture
         case required
         case notAllowed
+        /// The content filter found a restricted term. Which term is not
+        /// said, so the filter cannot be probed term by term.
+        case restrictedContent
     }
 
     public let field: String
@@ -40,6 +43,11 @@ public struct FieldError: Hashable, Sendable, Codable {
 /// so the client can mark all invalid fields at once.
 public struct ValidationFailure: Error, Hashable, Sendable {
     public let errors: [FieldError]
+
+    /// For checks outside UnhingedCore, such as the server's content filter.
+    public init(errors: [FieldError]) {
+        self.errors = errors
+    }
 }
 
 /// The body of a 422 for a request that fails validation. It lists every
@@ -64,7 +72,7 @@ public struct ValidationErrorResponse: Hashable, Codable, Sendable, AllowListedR
         "errors[].reason.invalidCharacters", "errors[].reason.duplicate",
         "errors[].reason.tooMany.max", "errors[].reason.outOfRange",
         "errors[].reason.notInFuture", "errors[].reason.required",
-        "errors[].reason.notAllowed",
+        "errors[].reason.notAllowed", "errors[].reason.restrictedContent",
     ]
 }
 
