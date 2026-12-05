@@ -11,3 +11,4 @@ are flagged here so they can be found later.
 | 2026-12-01 | Claude Code | claude-opus-5-5 | Phase 2: UnhingedCore DTOs, validation, field allow-lists (V1) | 11 | no | |
 | 2026-12-01 | Claude Code | claude-opus-5-5 | Phase 2: Fluent models, migrations, PostGIS, test database | 12 | no | |
 | 2026-12-05 | Claude Code | claude-opus-5-5 | Phase 4: ContentFilter, CH/EN list, adversarial and benign sets | 27 | no | |
+| 2026-12-05 | Claude Code | claude-opus-4-8 | Phase 4: Activities API (position, create, discover, join, leave), profile filtering | 28 | no | |

@@ -14,6 +14,7 @@ enum AppMigrations {
         CreateMessageReviews(),
         CreateUserIdentities(),
         CreateSessions(),
+        AddRegionRelease(),
     ]
 }
 
@@ -213,5 +214,35 @@ struct CreateMessageReviews: AsyncMigration {
 
     func revert(on database: any Database) async throws {
         try await database.schema(MessageReviewModel.schema).delete()
+    }
+}
+
+/// Step 28: the epoch next to the user's released cell, and the region index
+/// that discover looks activities up by. Neither holds a position: the
+/// geohash is that of the centre of the organiser's released cell, which is
+/// already stored in `region_cell`.
+struct AddRegionRelease: AsyncMigration {
+    func prepare(on database: any Database) async throws {
+        try await run(
+            [
+                "ALTER TABLE users ADD COLUMN home_epoch integer",
+                "ALTER TABLE activities ADD COLUMN region_geohash text",
+                """
+                ALTER TABLE activities ADD CONSTRAINT activities_region_geohash_format
+                CHECK (region_geohash ~ '^[0-9b-hjkmnp-z]{4}$')
+                """,
+                "CREATE INDEX activities_region_geohash_idx ON activities (region_geohash)",
+                "CREATE INDEX activities_starts_at_idx ON activities (starts_at)",
+            ], on: database)
+    }
+
+    func revert(on database: any Database) async throws {
+        try await run(
+            [
+                "DROP INDEX activities_starts_at_idx",
+                "DROP INDEX activities_region_geohash_idx",
+                "ALTER TABLE activities DROP COLUMN region_geohash",
+                "ALTER TABLE users DROP COLUMN home_epoch",
+            ], on: database)
     }
 }

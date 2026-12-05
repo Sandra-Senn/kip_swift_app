@@ -315,4 +315,25 @@ final class ValidationTests: XCTestCase {
             errors { try NewChatMessage(body: "hi\u{7}").validated() },
             [FieldError("body", .invalidCharacters)])
     }
+
+    // MARK: PositionUpdate
+
+    func testPositionInRangeIsAccepted() throws {
+        for (latitude, longitude) in [(46.95, 7.44), (-90.0, -180.0), (90.0, 180.0), (0.0, 0.0)] {
+            let position = PositionUpdate(latitude: latitude, longitude: longitude)
+            XCTAssertEqual(try position.validated(), position)
+        }
+    }
+
+    func testPositionOutOfRangeOrNaNIsRejected() {
+        XCTAssertEqual(
+            errors { try PositionUpdate(latitude: 90.5, longitude: 180.5).validated() },
+            [FieldError("latitude", .outOfRange), FieldError("longitude", .outOfRange)])
+        XCTAssertEqual(
+            errors { try PositionUpdate(latitude: .nan, longitude: 7).validated() },
+            [FieldError("latitude", .outOfRange)])
+        XCTAssertEqual(
+            errors { try PositionUpdate(latitude: 46, longitude: -.infinity).validated() },
+            [FieldError("longitude", .outOfRange)])
+    }
 }

@@ -7,7 +7,7 @@ import Vapor
 ///
 /// - `PUT /me/profile` with `ProfileUpdate` → `Profile`. Creates the profile
 ///   on first use (onboarding) and replaces it afterwards. 422 with
-///   `ValidationErrorResponse` if a field is invalid.
+///   `ValidationErrorResponse` if a field is invalid or has a restricted term.
 /// - `DELETE /me` → 204. Deletes the account and everything that belongs to
 ///   it (nDSG, exposé appendix D), see `deleteAccount`.
 struct ProfileController: RouteCollection {
@@ -20,9 +20,9 @@ struct ProfileController: RouteCollection {
 
     @Sendable
     func saveProfile(request: Request) async throws -> Profile {
-        // TODO(step 27): refuse with 422 when the content filter matches
-        // `update.userTexts` (rule 2: profile text is public).
         let update = try request.content.decode(ProfileUpdate.self).validated()
+        // Profile text is public: a restricted term refuses it (rule 2).
+        try request.application.contentFilter.refuseRestrictedTerms(in: update)
         let userID = try request.user.id.rawValue
 
         try await request.db.transaction { db in
