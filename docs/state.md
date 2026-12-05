@@ -40,7 +40,8 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase4/activities` | #22 | `main` | Step 28; `PositionUpdate`, `RegionRelease`, `ActivityList`, `restrictedContent` in UnhingedCore | Draft PR, tag `ai-draft/activities`; CI green; waits for the explain-back entry |
 | `phase4/group-chat` | #23 | `phase4/activities` | Step 29; `ChatPage` in UnhingedCore | Draft PR, stacked on #22, tag `ai-draft/group-chat`; CI green; waits for the explain-back entry |
 | `phase4/block-report` | #24 | `phase4/group-chat` | Step 30; block/moderation DTOs in UnhingedCore | Draft PR, stacked on #23, tag `ai-draft/block-report`; CI green; waits for the explain-back entry |
-| `phase4/acceptance` | none yet | `phase4/block-report` | Step 31; tests only | Local only, stacked on #24; not pushed yet |
+| `phase4/acceptance` | #25 | `phase4/block-report` | Step 31; tests only | Draft PR, stacked on #24; CI green |
+| `phase5/test-control-plane` | #26 | `phase4/acceptance` | Step 32; `/_test/reset\|clock\|seed\|truth`, `TestClock`, clock+seed into the region mechanism (all `#if TESTING`) | Draft PR, stacked on #25; CI pending |
 
 ## Steps
 
@@ -69,8 +70,9 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 28 | Activities API: `PUT /me/position` (sticky release), `POST /activities` (filter, organiser cell), discover (cell-set query), join, leave; profile text filtered | branch | `phase4/activities`, PR #22 (CI green; explain-back entry missing) |
 | 29 | Group chat: poll `GET /activities/:id/messages?after=`, post (scanned, flagged not blocked), recipient review (keep/report) | branch | `phase4/group-chat`, PR #23 (CI green; explain-back entry missing) |
 | 30 | Block and report: symmetric block (invisible, join/chat 403, N1), moderator `/admin` reports and removal | branch | `phase4/block-report`, stacked on #23 (explain-back entry missing) |
-| 31 | XCTVapor tests: N1 block, N4 filter, N5 IDOR, monotonicity | branch | `phase4/acceptance`, stacked on #24 |
-| 32–50 | Phases 5–9 | open | |
+| 31 | XCTVapor tests: N1 block, N4 filter, N5 IDOR, monotonicity | branch | `phase4/acceptance`, PR #25 (CI green) |
+| 32 | Test control plane: `/_test/reset\|clock\|seed\|truth`, `TestClock`, clock+seed into the region mechanism, ground-truth read; all `#if TESTING` | branch | `phase5/test-control-plane`, PR #26 (stacked on #25; CI pending) |
+| 33–50 | Phases 5–9 | open | |
 
 ## Checkpoints
 
@@ -131,6 +133,14 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
   ADR-0002. (d) Which term lists apply where (see step 27) is still open; the app checks public
   text against the one default list for now.
 
+- **Test control plane (step 32):** (a) it is test infrastructure, not a security-critical module
+  in the sense of rule 3 (it ships in no release build), so it carries no `ai-draft/*` tag and
+  needs no explain-back entry; the production seam it drives (the `TestControlPlane` protocol in
+  `StickyRelease`) already came with step 21. Confirm this classification. (b) `/_test/reset`
+  deletes every account and cascades; it does not drop the schema, so a test schema is still cleaned
+  up by `withTestApp`. (c) `/_test/truth/users/:id` returns the stored cell and epoch only; it never
+  reveals a coordinate, so it does not widen rule 4. (d) `TestClock` uses a non-cryptographic seeded
+  PRNG (SplitMix64) for reproducible noise; it is test-only and must never reach production.
 - **Query budget (step 23), to confirm in ADR-0002:** (a) 30 queries per account per sliding hour,
   refused queries do not count, failed ones do; (b) the budget is in memory per process, so it
   resets on restart and is per instance if the backend is ever scaled out; (c) a position jump is
@@ -168,10 +178,12 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
    acceptance test), N4 (filter — `ActivityTests`), N5 (IDOR — `ChatTests`, `RouteGuardTests`) and
    monotonicity (adding a block never adds visibility; raising R never drops activities outside the
    jitter band). Monotonicity is the new work; the rest is gathering and naming existing tests.
-4. Then Phase 5 (harness, steps 32–37), the second large block: test control plane
-   (`/_test/...`, `#if TESTING`), agents A and B, reference oracle, scenarios P1–P4 and N1–N5,
-   adversary agents A1–A4, CI job. A pre-registration file under docs/evaluation/ must be written
-   before the first adversary run (step 36).
+4. Phase 5 (harness, steps 32–37) is under way. Step 32 (test control plane, `/_test/...`,
+   `#if TESTING`) is drafted on `phase5/test-control-plane`. Still to do: AgentHarness executable
+   with agents A and B and a synthetic population (33), reference oracle (34), table-driven
+   scenarios P1–P4 and N1–N5 plus metamorphic symmetry (35), adversary agents A1–A4 (36), CI job
+   (37). A pre-registration file under docs/evaluation/ must be written before the first adversary
+   run (step 36).
 5. Member-to-member blocking inside a third party's activity is not enforced (step 30 decision b);
    decide if Phase 5 scenarios need it.
 6. `PositionPlausibility` (step 23) is still not wired into `PUT /me/position`; no column stores the

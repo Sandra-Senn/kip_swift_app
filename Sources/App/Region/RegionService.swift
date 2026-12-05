@@ -10,11 +10,26 @@ struct RegionService: Sendable {
     let stickyRelease: StickyRelease
     /// c. Fixed at c_min until users can choose a larger cell (ADR-0002).
     let edge = CellEdge.minimum
+    /// The clock the mechanism runs on: the wall clock in production, the
+    /// test control plane's clock under `TESTING` (step 32), so the harness
+    /// can fix time and epoch.
+    let now: @Sendable () -> Date
 
     init(key: GridKey) {
         self.key = key
         self.stickyRelease = StickyRelease(key: key)
+        self.now = { Date() }
     }
+
+    #if TESTING
+        /// Builds the service on a test clock and seed, for the harness and
+        /// XCTVapor tests. Never reached in a release build (`TESTING`).
+        init(key: GridKey, controlPlane: any TestControlPlane) {
+            self.key = key
+            self.stickyRelease = StickyRelease(key: key, controlPlane: controlPlane)
+            self.now = { controlPlane.now() }
+        }
+    #endif
 
     /// Reads REGION_HMAC_KEY (base64, at least 32 bytes). It is required in
     /// production; elsewhere a fixed placeholder is used, so tests and local
@@ -35,7 +50,7 @@ struct RegionService: Sendable {
     }
 
     /// The epoch the server is in now.
-    var currentEpoch: Int { Epoch.index(of: Date()) }
+    var currentEpoch: Int { Epoch.index(of: now()) }
 
     /// The user's release if it is from the current epoch, otherwise nil: an
     /// old cell is not used for discover or new activities, because its grid
