@@ -4,7 +4,7 @@ Read this file and `docs/plan.md` before you start a plan step. Together they te
 what is done, what is in flight on which branch, and what comes next, without having to rediscover
 it from git history.
 
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-05
 
 Whoever finishes, stops or hands off a step updates this file in the same PR: the step's row in
 "Steps", the "Branches and PRs" table, and "Next". Keep entries short and factual; history belongs in
@@ -27,7 +27,8 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase3/regionkit-geohash` | #9 | `main` | Step 19 | Merged (explain-back entry still empty) |
 | `phase3/regionkit-laplace` | #10 | `main` | Step 20 | Merged (explain-back entry still empty) |
 | `phase3/regionkit-cache` | #11 | `phase3/regionkit-laplace` | Step 21, plus `Package.swift`: RegionKit gets the `TESTING` flag | **Merged into `phase3/regionkit-laplace` one minute after #10 went to `main`, so it is not on `main`.** Rescue: #13 (`chore/rescue-step-21`) |
-| `phase2/authz` | #12 | `main` | Step 14 | Draft PR, tag `ai-draft/authz`; waits for the explain-back entry |
+| `phase2/authz` | #12 | `main` | Step 14 | Merged (explain-back entry still empty) |
+| `phase2/xctvapor-tests` | #15 | `main` | Step 16 | Open; touches only tests and this file |
 
 ## Steps
 
@@ -40,7 +41,8 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 11–12 | DTOs, field allow-lists, Fluent models and migrations | done | `main` |
 | 13 | Auth: Sign in with Apple, sessions, 18+ gate, test-only sign-in | done | `main` |
 | 14 | Authorization middleware: membership, organiser, message review | branch | `phase2/authz` (explain-back entry missing) |
-| 15–16 | Profile CRUD, XCTVapor tests | open | |
+| 15 | Profile CRUD, account deletion | branch | `phase2/profile`, PR #14 |
+| 16 | Route walks: 401 and 403 on every route; every foreign key cascades | branch | `phase2/xctvapor-tests`, PR #15 |
 | 17 | Projection WGS84 → LV95 / UTM | done | `main` |
 | 18 | Km grid with per-user HMAC origin offset | done | `main` (explain-back entry missing) |
 | 19 | Geohash index for released cells | done | `main` (explain-back entry missing) |
@@ -76,6 +78,10 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
+0. Step 16 (#15) and step 15 (#14) both edit this file. Whichever is merged second needs `main`
+   merged into it first; take both rows. A new route with a path parameter makes
+   `Tests/AppTests/RouteGuardTests.swift` fail until the parameter is added to
+   `resourceParameters` there; a new foreign key makes `SchemaTests` fail until it is checked.
 1. Author: explain-back rows for steps 14 and 21 (`docs/journal/2026-11-30.md`); merge #12 and
    #13.
 2. Step 22 (cell-set query) builds on step 21; start it once step 21 is on `main`. Storing a `Release` needs the epoch next to the cell (`users.home_cell` has
