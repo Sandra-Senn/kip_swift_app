@@ -35,7 +35,7 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase3/regionkit-budget` | #17 | `main` | Step 23 | Merged (explain-back entry still empty) |
 | `phase3/log-scrubbing` | #18 | `main` | Step 24; `Sources/Run/main.swift` bootstraps the scrubbing logger (own commit) | Merged (explain-back entry still empty) |
 | `phase3/metamorphic` | #19 | `main` | Step 25; `docs/state.md` taken from #18 | Merged (explain-back entry still empty) |
-| `phase4/content-filter` | #20 | `main` | Step 27; `docs/state.md` taken from #19 | Draft PR, tag `ai-draft/content-filter`; waits for the explain-back entry |
+| `phase4/content-filter` | #20 | `main` | Step 27; `docs/state.md` taken from #19 | Merged (explain-back entry still empty) |
 
 ## Steps
 
@@ -60,7 +60,7 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 24 | Log scrubbing: `ScrubbingLogHandler`, test L1 (logs and database) | done | `main` (explain-back entry missing) |
 | 25 | Metamorphic tests: true distances, input order, result order, same seed, moving within the cell | done | `main` (explain-back entry missing) |
 | 26 | ADR-0002: c, ε, δ, epoch and budget | open | waits for the Phase 7 sweep (step 43) |
-| 27 | ContentFilter: normalisation, CH/EN illegal-activity list from `config/restricted-terms/ch-en.json`, adversarial and benign sets | branch | `phase4/content-filter`, PR #20 (explain-back entry missing; not wired into the app yet) |
+| 27 | ContentFilter: normalisation, CH/EN illegal-activity list from `config/restricted-terms/ch-en.json`, adversarial and benign sets | done | `main` (explain-back entry missing; not wired into the app yet) |
 | 28–50 | Phases 4–9 | open | |
 
 ## Checkpoints
@@ -125,11 +125,11 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
-1. Author: explain-back rows for steps 14, 21–25 and 27 (`docs/journal/2026-11-30.md`). Steps 14
-   and 21–25 were merged without them, which rule 3 does not allow; the rows for 13, 18, 19
-   and 20 are empty or thin too. Then merge #20. Merging `main`
-   into a branch on GitHub dropped explain-back rows twice (steps 24 and 25, restored in #20):
-   check the table after resolving conflicts in the journal.
+1. Author: explain-back rows for steps 14, 21–25 and 27 (`docs/journal/2026-11-30.md`). Steps 14,
+   21–25 and 27 were merged without them, which rule 3 does not allow; the rows for 13, 18, 19
+   and 20 are empty or thin too. Merging `main` into a branch on GitHub dropped explain-back rows
+   twice (steps 24 and 25, restored in #20): check the table after resolving conflicts in the
+   journal.
 2. Step 26 (ADR-0002) is meant to be filled in after the Phase 7 sweep; the open decisions below
    (threshold 2 c, cell-set query details) can go into it as "Proposed" earlier if you want.
    The next code step is 28 (Activities API).
