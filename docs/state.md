@@ -41,7 +41,7 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase4/group-chat` | #23 | `phase4/activities` | Step 29; `ChatPage` in UnhingedCore | Draft PR, stacked on #22, tag `ai-draft/group-chat`; CI green; waits for the explain-back entry |
 | `phase4/block-report` | #24 | `phase4/group-chat` | Step 30; block/moderation DTOs in UnhingedCore | Draft PR, stacked on #23, tag `ai-draft/block-report`; CI green; waits for the explain-back entry |
 | `phase4/acceptance` | #25 | `phase4/block-report` | Step 31; tests only | Draft PR, stacked on #24; CI green |
-| `phase5/test-control-plane` | none yet | `phase4/acceptance` | Step 32; `/_test/reset\|clock\|seed\|truth`, `TestClock`, clock+seed into the region mechanism (all `#if TESTING`) | Local only, stacked on #25; not pushed yet |
+| `phase5/test-control-plane` | #26 | `phase4/acceptance` | Step 32; `/_test/reset\|clock\|seed\|truth`, `TestClock`, clock+seed into the region mechanism (all `#if TESTING`) | Draft PR, stacked on #25; CI pending |
 
 ## Steps
 
@@ -71,7 +71,7 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 29 | Group chat: poll `GET /activities/:id/messages?after=`, post (scanned, flagged not blocked), recipient review (keep/report) | branch | `phase4/group-chat`, PR #23 (CI green; explain-back entry missing) |
 | 30 | Block and report: symmetric block (invisible, join/chat 403, N1), moderator `/admin` reports and removal | branch | `phase4/block-report`, stacked on #23 (explain-back entry missing) |
 | 31 | XCTVapor tests: N1 block, N4 filter, N5 IDOR, monotonicity | branch | `phase4/acceptance`, PR #25 (CI green) |
-| 32 | Test control plane: `/_test/reset\|clock\|seed\|truth`, `TestClock`, clock+seed into the region mechanism, ground-truth read; all `#if TESTING` | branch | `phase5/test-control-plane`, stacked on #25 |
+| 32 | Test control plane: `/_test/reset\|clock\|seed\|truth`, `TestClock`, clock+seed into the region mechanism, ground-truth read; all `#if TESTING` | branch | `phase5/test-control-plane`, PR #26 (stacked on #25; CI pending) |
 | 33–50 | Phases 5–9 | open | |
 
 ## Checkpoints
