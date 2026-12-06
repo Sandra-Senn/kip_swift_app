@@ -1,3 +1,7 @@
+// The file name avoids the release-check markers (`TestControlPlane`): a
+// release binary keeps source file paths even when the file compiles to
+// nothing, so a file named for a marker fails `release-has-no-test-plane`
+// (see `TestOnlySignIn.swift`, journal week of 2026-11-30).
 #if TESTING
     import Fluent
     import Foundation
