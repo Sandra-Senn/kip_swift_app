@@ -12,7 +12,9 @@ git and the journal, not here.
 
 ## Branches and PRs
 
-PRs are often stacked: check the base branch, not only whether a PR is merged.
+PRs are often stacked: check the base branch, not only whether a PR is merged. Steps 28–36 and
+ADR-0002 reached `main` on 2026-12-06 in a single integration fast-forward (direct push `561159d`),
+not through the per-step GitHub PRs; PRs #22–#27 are merged and #28 is closed.
 
 | Branch | PR | Base | Contents | Status |
 |---|---|---|---|---|
@@ -36,14 +38,16 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase3/log-scrubbing` | #18 | `main` | Step 24; `Sources/Run/main.swift` bootstraps the scrubbing logger (own commit) | Merged (explain-back entry still empty) |
 | `phase3/metamorphic` | #19 | `main` | Step 25; `docs/state.md` taken from #18 | Merged (explain-back entry still empty) |
 | `phase4/content-filter` | #20 | `main` | Step 27 | Merged (explain-back entry still empty; #21 corrects this file) |
-| `chore/state-after-20` | #21 | `main` | `docs/state.md`: #20 and step 27 merged | Open |
-| `phase4/activities` | #22 | `main` | Step 28; `PositionUpdate`, `RegionRelease`, `ActivityList`, `restrictedContent` in UnhingedCore | Draft PR, tag `ai-draft/activities`; CI green; waits for the explain-back entry |
-| `phase4/group-chat` | #23 | `phase4/activities` | Step 29; `ChatPage` in UnhingedCore | Draft PR, stacked on #22, tag `ai-draft/group-chat`; CI green; waits for the explain-back entry |
-| `phase4/block-report` | #24 | `phase4/group-chat` | Step 30; block/moderation DTOs in UnhingedCore | Draft PR, stacked on #23, tag `ai-draft/block-report`; CI green; waits for the explain-back entry |
-| `phase4/acceptance` | #25 | `phase4/block-report` | Step 31; tests only | Draft PR, stacked on #24; CI green |
-| `phase5/test-control-plane` | #26 | `phase4/acceptance` | Step 32; `/_test/reset\|clock\|seed\|truth`, `TestClock`, clock+seed into the region mechanism (all `#if TESTING`) | Merged (into #25, up the stack, not `main`) |
-| `phase5/agent-harness` | #27 | `phase5/test-control-plane` | Steps 33–35; `AgentHarness` API client, synthetic population, agents A/B + adversary seam, `docs/datasheet.md` (`Package.swift` adds async-http-client + swift-nio); reference oracle and table-driven scenario runner (P1–P4, N1–N5, V1) | Merged (into #26; tag `ai-draft/harness-oracle`; explain-back entry missing) |
-| `phase5/adversary` | — | `phase5/agent-harness` | Step 36; adversary agents A1–A4 (`Adversary.swift`: trilateration, boundary-probe, averaging, flood), `docs/evaluation/preregistration.md`, pure-solver tests | wip, tag `ai-draft/harness-adversary`; explain-back entry missing |
+| `chore/state-after-20` | #21 | `main` | `docs/state.md`: #20 and step 27 merged | Merged |
+| `phase4/activities` | #22 | `main` | Step 28; `PositionUpdate`, `RegionRelease`, `ActivityList`, `restrictedContent` in UnhingedCore | On `main` |
+| `phase4/group-chat` | #23 | `phase4/activities` | Step 29; `ChatPage` in UnhingedCore | On `main` (explain-back missing — rule 3 debt) |
+| `phase4/block-report` | #24 | `phase4/group-chat` | Step 30; block/moderation DTOs in UnhingedCore | On `main` (explain-back missing — rule 3 debt) |
+| `phase4/acceptance` | #25 | `phase4/block-report` | Step 31; tests only | On `main` |
+| `phase5/test-control-plane` | #26 | `phase4/acceptance` | Step 32; `/_test/reset\|clock\|seed\|truth`, `TestClock`, clock+seed into the region mechanism (all `#if TESTING`) | On `main` |
+| `phase5/agent-harness` | #27 | `phase5/test-control-plane` | Steps 33–35; `AgentHarness` API client, synthetic population, agents A/B + adversary seam, `docs/datasheet.md` (`Package.swift` adds async-http-client + swift-nio); reference oracle and table-driven scenario runner (P1–P4, N1–N5, V1) | On `main` (tag `ai-draft/harness-oracle`; explain-back missing — rule 3 debt) |
+| `phase5/adversary` | #28 | `phase5/agent-harness` | Step 36; adversary agents A1–A4 (`Adversary.swift`: trilateration, boundary-probe, averaging, flood), `docs/evaluation/preregistration.md`, pure-solver tests | On `main`; PR #28 closed (commits landed via the integration merge); tag `ai-draft/harness-adversary`; explain-back missing — rule 3 debt |
+| docs/adr-0002-proposed (local) | — | `phase5/adversary` | Step 26: ADR-0002 (`docs/adr/0002-region-mechanism-parameters.md`, Proposed) and prompt-log rows for 34–36 | On `main` |
+| integration/phase5-to-main (local) | — | `main` | Merges `main` into the stack + ADR-0002, resolves `docs/state.md`, adds `docs/report/entwicklungsbericht.md` | `main` fast-forwarded to it and pushed 2026-12-06 (`561159d`), a direct push, not a GitHub PR |
 
 ## Steps
 
@@ -67,18 +71,19 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 23 | Query budget (30/h, 429 + Retry-After) and implausible position jumps | done | `main` (explain-back entry missing) |
 | 24 | Log scrubbing: `ScrubbingLogHandler`, test L1 (logs and database) | done | `main` (explain-back entry missing) |
 | 25 | Metamorphic tests: true distances, input order, result order, same seed, moving within the cell | done | `main` (explain-back entry missing) |
-| 26 | ADR-0002: c, ε, δ, epoch and budget | wip | drafted as Proposed; final numbers after the Phase 7 sweep (step 43) |
+| 26 | ADR-0002: c, ε, δ, epoch and budget | done | `main` as **Proposed**; Accepted after the Phase 7 sweep (step 43) |
 | 27 | ContentFilter: normalisation, CH/EN illegal-activity list from `config/restricted-terms/ch-en.json`, adversarial and benign sets | done | `main` (explain-back entry missing) |
-| 28 | Activities API: `PUT /me/position` (sticky release), `POST /activities` (filter, organiser cell), discover (cell-set query), join, leave; profile text filtered | branch | `phase4/activities`, PR #22 (CI green; explain-back entry missing) |
-| 29 | Group chat: poll `GET /activities/:id/messages?after=`, post (scanned, flagged not blocked), recipient review (keep/report) | branch | `phase4/group-chat`, PR #23 (CI green; explain-back entry missing) |
-| 30 | Block and report: symmetric block (invisible, join/chat 403, N1), moderator `/admin` reports and removal | branch | `phase4/block-report`, stacked on #23 (explain-back entry missing) |
-| 31 | XCTVapor tests: N1 block, N4 filter, N5 IDOR, monotonicity | branch | `phase4/acceptance`, PR #25 (CI green) |
-| 32 | Test control plane: `/_test/reset\|clock\|seed\|truth`, `TestClock`, clock+seed into the region mechanism, ground-truth read; all `#if TESTING` | branch | `phase5/test-control-plane`, PR #26 (stacked on #25; CI pending) |
-| 33 | Agent harness: `AgentHarness` executable, API client, seeded synthetic population (`docs/datasheet.md`), agents A/B, adversary seam | branch | `phase5/agent-harness`, PR #27 (stacked on #26; CI pending) |
-| 34 | Reference oracle: independent discovery rule, 3-valued verdict (own haversine, cell-geometry slack) | branch | `phase5/agent-harness`, PR #27 (tag `ai-draft/harness-oracle`; explain-back entry missing) |
-| 35 | Table-driven scenario runner: P1–P4, N1–N5, V1 against the live test backend, checked against the oracle | branch | `phase5/agent-harness`, PR #27 (explain-back entry missing) |
-| 36 | Adversary agents A1–A4: trilateration, boundary probing, averaging, query flood; pre-registered pass criteria (localisation error ≥ c/2); pure solvers unit-tested, live suite CI-only | wip | `phase5/adversary` (tag `ai-draft/harness-adversary`; explain-back entry missing) |
-| 37–50 | Phases 5–9 | open | |
+| 28 | Activities API: `PUT /me/position` (sticky release), `POST /activities` (filter, organiser cell), discover (cell-set query), join, leave; profile text filtered | done | `main` (explain-back entry missing) |
+| 29 | Group chat: poll `GET /activities/:id/messages?after=`, post (scanned, flagged not blocked), recipient review (keep/report) | done | `main` (explain-back missing — rule 3 debt) |
+| 30 | Block and report: symmetric block (invisible, join/chat 403, N1), moderator `/admin` reports and removal | done | `main` (explain-back missing — rule 3 debt) |
+| 31 | XCTVapor tests: N1 block, N4 filter, N5 IDOR, monotonicity | done | `main` |
+| 32 | Test control plane: `/_test/reset\|clock\|seed\|truth`, `TestClock`, clock+seed into the region mechanism, ground-truth read; all `#if TESTING` | done | `main` |
+| 33 | Agent harness: `AgentHarness` executable, API client, seeded synthetic population (`docs/datasheet.md`), agents A/B, adversary seam | done | `main` |
+| 34 | Reference oracle: independent discovery rule, 3-valued verdict (own haversine, cell-geometry slack) | done | `main` (tag `ai-draft/harness-oracle`; explain-back missing — rule 3 debt) |
+| 35 | Table-driven scenario runner: P1–P4, N1–N5, V1 against the live test backend, checked against the oracle | done | `main` (explain-back missing — rule 3 debt) |
+| 36 | Adversary agents A1–A4: trilateration, boundary probing, averaging, query flood; pre-registered pass criteria (localisation error ≥ c/2); pure solvers unit-tested, live suite CI-only | done | `main` (tag `ai-draft/harness-adversary`; explain-back missing — rule 3 debt) |
+| 37 | CI job: run the whole harness (scenarios + adversary suite) against a live backend + PostGIS; metamorphic symmetry (swap A/B) in the scenario runner | open | closes Phase 5 |
+| 38–50 | Phases 6–9: iOS app, deployment, evaluation sweep (step 43), write-up | open | |
 
 ## Checkpoints
 
@@ -189,32 +194,26 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
-1. Author: explain-back rows for steps 14, 21–25 and 27–30 (`docs/journal/`). Rule 3 needs them
-   before merge; the rows for 13, 18, 19 and 20 are empty or thin too.
-2. Merge the stack in order: #21 (`state.md`), #22 (step 28), #23 (step 29), then step 30's PR.
-   Each is based on the one before, so merge or retarget the base first (stacked-PR note below).
-3. Step 31 closes Phase 4: XCTVapor tests for N1 (block — covered in `SafetyTests`, extend as the
-   acceptance test), N4 (filter — `ActivityTests`), N5 (IDOR — `ChatTests`, `RouteGuardTests`) and
-   monotonicity (adding a block never adds visibility; raising R never drops activities outside the
-   jitter band). Monotonicity is the new work; the rest is gathering and naming existing tests.
-4. Phase 5 (harness, steps 32–37) is under way. Steps 32 (#26) and 33–35 (#27) are merged up the
-   stack. Step 36 (adversary agents A1–A4) is on `phase5/adversary`: trilateration, boundary
-   probing, averaging and query flood in `Sources/AgentHarness/Adversary.swift`, with pass criteria
-   pre-registered in `docs/evaluation/preregistration.md` (localisation error ≥ c/2 = 2 500 m). The
+1. **Rule 3 debt, now on `main`.** Steps 29, 30, 34, 35 and 36 were pushed to `main` on 2026-12-06
+   **without the author's explain-back entries**, which rule 3 does not allow; the earlier rows for
+   14, 18–25 and 27 are also empty or thin. Write them retroactively in `docs/journal/`. They are
+   also the evidence for the report's §4 (Verständnis und Ownership, 25 %), so this is the
+   highest-value remaining task.
+2. **Step 37 closes Phase 5:** a CI job that runs the whole harness (scenario runner + `AdversarySuite`)
+   against a live backend + PostGIS, plus metamorphic symmetry (swap A/B) in the scenario runner. The
    pure solvers (`Trilateration.estimate`, `BoundaryProbe.threshold`) are unit-tested in
-   `Tests/AgentHarnessTests/AdversaryTests.swift`; the `AdversarySuite` that drives the live attacks
-   needs the test control plane and PostGIS, so it runs only in CI. It falls under rule 3, so it
-   carries `ai-draft/harness-adversary` and needs the author's explain-back before merge. Still to do:
-   metamorphic symmetry (swap A and B) in the scenario runner, and the CI job that runs the whole
-   harness against a live backend + PostGIS (37).
+   `Tests/AgentHarnessTests/AdversaryTests.swift`; the live suite needs the test control plane and
+   PostGIS. Pass criteria are in `docs/evaluation/preregistration.md` (localisation error ≥ c/2 = 2 500 m).
+3. **ADR-0002** is on `main` as **Proposed**. The Phase 7 sweep (step 43) finalises ε and δ and flips
+   it to Accepted; the author still confirms the Proposed values. ContentFilter (step 27), log
+   scrubbing (step 24), Apple-token revocation and evidence-after-deletion stay out of ADR-0002 (the
+   last two blocked on FHNW legal / pre-release).
+4. `PositionPlausibility` (step 23) is still not wired into `PUT /me/position`; no column stores the
+   previous report yet.
 5. Member-to-member blocking inside a third party's activity is not enforced (step 30 decision b);
    decide if Phase 5 scenarios need it.
-6. `PositionPlausibility` (step 23) is still not wired into `PUT /me/position`; no column stores the
-   previous report yet.
-7. Step 26 (ADR-0002): drafted as **Proposed** (region-mechanism parameters: c, ε, δ, epoch, budget,
-   movement threshold, cell-set query, query budget, geohash precision, position-plausibility policy).
-   The Phase 7 sweep (step 43) finalises ε and δ and flips it to Accepted. The author still confirms
-   the Proposed values; ContentFilter (step 27), log scrubbing (step 24), Apple-token revocation and
-   evidence-after-deletion stay out of ADR-0002 (the last two blocked on FHNW legal / pre-release).
-8. When merging a stacked PR, first check that its base is still open. If the base is already
+6. **Phases 6–9 (steps 38–50) still open:** the iOS app is an empty shell, deployment (Phase 8) is not
+   started, and the exposé MVP "runs on a physical iPhone" is not reached. The development report
+   (`docs/report/entwicklungsbericht.md`) is a stripped skeleton awaiting prose.
+7. When merging a stacked PR, first check that its base is still open. If the base is already
    merged, retarget the PR to `main` before merging (#6 and #11 got stranded this way).
