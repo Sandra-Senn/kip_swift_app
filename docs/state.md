@@ -67,7 +67,7 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 23 | Query budget (30/h, 429 + Retry-After) and implausible position jumps | done | `main` (explain-back entry missing) |
 | 24 | Log scrubbing: `ScrubbingLogHandler`, test L1 (logs and database) | done | `main` (explain-back entry missing) |
 | 25 | Metamorphic tests: true distances, input order, result order, same seed, moving within the cell | done | `main` (explain-back entry missing) |
-| 26 | ADR-0002: c, ε, δ, epoch and budget | open | waits for the Phase 7 sweep (step 43) |
+| 26 | ADR-0002: c, ε, δ, epoch and budget | wip | drafted as Proposed; final numbers after the Phase 7 sweep (step 43) |
 | 27 | ContentFilter: normalisation, CH/EN illegal-activity list from `config/restricted-terms/ch-en.json`, adversarial and benign sets | done | `main` (explain-back entry missing) |
 | 28 | Activities API: `PUT /me/position` (sticky release), `POST /activities` (filter, organiser cell), discover (cell-set query), join, leave; profile text filtered | branch | `phase4/activities`, PR #22 (CI green; explain-back entry missing) |
 | 29 | Group chat: poll `GET /activities/:id/messages?after=`, post (scanned, flagged not blocked), recipient review (keep/report) | branch | `phase4/group-chat`, PR #23 (CI green; explain-back entry missing) |
@@ -89,7 +89,7 @@ None.
 
 ## Open decisions for the author
 
-- **Cell-set query (step 22), to confirm in ADR-0002:** (a) a target is in the set when the *gap*
+- **Cell-set query (step 22) — Proposed in ADR-0002:** (a) a target is in the set when the *gap*
   between the two cells (closest points) is within R_eff, not the distance between centres, so
   touching cells of different grids are always found (P2); (b) η is per organiser, not per activity,
   so an organiser's several activities give no extra thresholds to compare; (c) a reach below the
@@ -135,8 +135,8 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
   (100 km); unknown, past and out-of-reach all give the same 403, so join is not an oracle.
   Confirm this is the intended rule. (b) `POST /activities` stores the organiser's *current*
   released cell as the activity's region; a cell from an old epoch gives 409 (send a position
-  first). (c) Cell edge c is fixed at c_min = 5 km; letting a user pick a larger cell is left to
-  ADR-0002. (d) Which term lists apply where (see step 27) is still open; the app checks public
+  first). (c) Cell edge c is fixed at c_min = 5 km (recorded in ADR-0002, Proposed); letting a user pick a
+  larger cell is a later extension. (d) Which term lists apply where (see step 27) is still open; the app checks public
   text against the one default list for now.
 
 - **Test control plane (step 32):** (a) it is test infrastructure, not a security-critical module
@@ -157,16 +157,19 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
   other target changed. (c) The synthetic population draws positions uniformly over a Swiss bounding
   box (not the border) and birth dates in an absolute 1950–2004 window, so it is fully reproducible
   from a seed and does not drift with the calendar; density-sensitive scenarios (e.g. k-anonymity)
-  must place agents deliberately rather than rely on the uniform draw (`docs/datasheet.md`). (a) 30 queries per account per sliding hour,
-  refused queries do not count, failed ones do; (b) the budget is in memory per process, so it
-  resets on restart and is per instance if the backend is ever scaled out; (c) a position jump is
-  implausible above 1000 km/h, measured from the previous cell centre minus the movement threshold
-  (2 c); what follows a flag (keep the previous release, rate-limit, log for moderation) is not
-  decided and not wired yet.
+  must place agents deliberately rather than rely on the uniform draw (`docs/datasheet.md`).
+- **Query budget and position plausibility (step 23) — Proposed in ADR-0002:** 30 queries per account
+  per sliding hour, refused queries do not count, failed ones do; the budget is in memory per process,
+  so it resets on restart and is per instance if the backend is ever scaled out (a shared/persistent
+  store is recorded as a pre-requisite for any multi-instance deploy, not built now). A position jump
+  above 1000 km/h — measured from the previous cell centre minus the movement threshold (2 c) — is
+  implausible; the proposed response (keep the previous release, rate-limit, log a privacy-safe
+  moderation event, never auto-lock on one update) is in ADR-0002 but **not yet wired** into
+  `PUT /me/position` (no column stores the previous report yet).
 - **Liability of the 18+ gate:** decided as a self-declared birth date (ADR-0005). Whether that
   is enough legally (terms of use, App Store age rating) is for the author to confirm with the
   supervisor or FHNW legal.
-- **Movement threshold (step 21):** the plan says a new draw after moving ≈ c. Only the cell is
+- **Movement threshold (step 21) — Proposed in ADR-0002 (2 c):** the plan says a new draw after moving ≈ c. Only the cell is
   stored, so movement is measured from the cell centre, and noise alone puts a stationary user up
   to about 1.2 c from it. With a threshold of c, 43 of 2000 stationary test users redrew, and every
   redraw is another release an attacker can average (exposé A3). The draft uses 2 c (< 0.1 %
@@ -208,7 +211,10 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
    decide if Phase 5 scenarios need it.
 6. `PositionPlausibility` (step 23) is still not wired into `PUT /me/position`; no column stores the
    previous report yet.
-7. Step 26 (ADR-0002): fill in after the Phase 7 sweep; the open decisions below can go in as
-   "Proposed" earlier.
+7. Step 26 (ADR-0002): drafted as **Proposed** (region-mechanism parameters: c, ε, δ, epoch, budget,
+   movement threshold, cell-set query, query budget, geohash precision, position-plausibility policy).
+   The Phase 7 sweep (step 43) finalises ε and δ and flips it to Accepted. The author still confirms
+   the Proposed values; ContentFilter (step 27), log scrubbing (step 24), Apple-token revocation and
+   evidence-after-deletion stay out of ADR-0002 (the last two blocked on FHNW legal / pre-release).
 8. When merging a stacked PR, first check that its base is still open. If the base is already
    merged, retarget the PR to `main` before merging (#6 and #11 got stranded this way).
