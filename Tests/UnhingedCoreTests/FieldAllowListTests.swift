@@ -30,6 +30,7 @@ final class FieldAllowListTests: XCTestCase {
         try assertAllowListMatches(Samples.validationError)
         try assertAllowListMatches(Samples.release)
         try assertAllowListMatches(Samples.activityList)
+        try assertAllowListMatches(Samples.chatPage)
     }
 
     /// Every coordinate-like field in an allow-list must be a meeting point,
@@ -38,7 +39,7 @@ final class FieldAllowListTests: XCTestCase {
         let types: [any AllowListedResponse.Type] = [
             ActivitySummary.self, ActivityDetail.self, PublicProfile.self, Profile.self,
             User.self, ChatMessage.self, AuthSession.self, ValidationErrorResponse.self,
-            RegionRelease.self, ActivityList.self,
+            RegionRelease.self, ActivityList.self, ChatPage.self,
         ]
         for type in types {
             let coordinateLike = type.allowedFieldPaths.filter(FieldAllowList.looksLikeCoordinate)

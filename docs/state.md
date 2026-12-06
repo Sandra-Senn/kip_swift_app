@@ -96,6 +96,14 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
   1 km), comma decimals (`46,948`) and geohashes. Confirm that this trade-off (fewer false
   positives in logs) is acceptable, or ask for stricter rules.
 
+- **Group chat (step 29):** (a) the poll cursor `after` is the id of the client's last message,
+  not a timestamp, because `.iso8601` drops sub-second precision and would drop or repeat
+  messages within a second. (b) Chat is scanned by the one default list (illegal activity), not
+  a separate harassment list; ADR-0003 names a harassment list, which is a config/scope
+  decision together with step 27(b). (c) A flagged message is still delivered and shown to
+  recipients; "report" only records a decision until the removal endpoint (step 30). (d) A
+  recipient may change keep↔report; the latest decision stands.
+
 - **Activities API (step 28):** (a) join succeeds only for an activity discoverable at R_max
   (100 km); unknown, past and out-of-reach all give the same 403, so join is not an oracle.
   Confirm this is the intended rule. (b) `POST /activities` stores the organiser's *current*
@@ -147,13 +155,15 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
    refusing (ADR-0003); the author never sees it. The `message_reviews` table and the review
    endpoint (recipient keeps or reports) already exist from step 14.
 4. Step 30 (block and report): blocked users are invisible to each other and cannot join or
-   discover one another's activities. `discover`, `join` and `detail` in `ActivityController` must
-   filter blocked organisers, and `PublicProfile` of other members needs a "who may see whom" rule.
-   Decide the evidence-after-deletion question (below) here, in an ADR.
-5. `DELETE /me` holds no in-memory region state today, so nothing extra to drop; revisit if a
-   release cache is added. `PositionPlausibility` (step 23) is still not wired: `PUT /me/position`
-   could compare against the previous cell and time, but no column stores the previous report yet.
-6. Phase 5 (harness, steps 32–37) is the next large block after the safety layer: test control
+   discover one another's activities, and cannot chat. `discover`, `join`, `detail` and the chat
+   must filter blocked pairs; `PublicProfile` of other members needs a "who may see whom" rule.
+   Add the admin remove endpoint that acts on a reported message (the `report` decision from
+   step 29 feeds it). Decide the evidence-after-deletion question (below) here, in an ADR.
+5. Step 31: XCTVapor tests for N1 (block), N4 (filter, done), N5 (IDOR, done for chat) and
+   monotonicity (adding a block never adds visibility).
+6. `PositionPlausibility` (step 23) is still not wired: `PUT /me/position` could compare against
+   the previous cell and time, but no column stores the previous report yet.
+7. Phase 5 (harness, steps 32–37) is the next large block after the safety layer: test control
    plane, agents A and B, reference oracle, scenarios P1–P4 and N1–N5, adversary agents, CI job.
-7. When merging a stacked PR, first check that its base is still open. If the base is already
+8. When merging a stacked PR, first check that its base is still open. If the base is already
    merged, retarget the PR to `main` before merging (#6 and #11 got stranded this way).

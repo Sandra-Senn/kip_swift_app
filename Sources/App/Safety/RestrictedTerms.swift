@@ -29,7 +29,7 @@ extension ContentFilter {
     /// restricted term, with one `restrictedContent` error per such field.
     /// The error names the field, never the term, so the filter cannot be
     /// probed term by term. Chat messages (`.flagForRecipients`) are never
-    /// refused here; they are flagged in step 29.
+    /// refused here; they are flagged by `chatFlag(for:)`.
     func refuseRestrictedTerms(in request: some ContainsUserText) throws {
         let errors = request.userTexts
             .filter { $0.onMatch == .reject && !isClean($0.text) }
@@ -37,6 +37,16 @@ extension ContentFilter {
         if !errors.isEmpty {
             throw ValidationFailure(errors: errors)
         }
+    }
+
+    /// `.possibleHarassment` if any `.flagForRecipients` text of `request`
+    /// has a restricted term, otherwise nil. The message is never refused:
+    /// it is delivered and flagged for its recipients to judge (ADR-0003).
+    /// The author is never told, so the filter cannot be probed by rewording.
+    func chatFlag(for request: some ContainsUserText) -> MessageFlag? {
+        let flagged = request.userTexts
+            .contains { $0.onMatch == .flagForRecipients && !isClean($0.text) }
+        return flagged ? .possibleHarassment : nil
     }
 }
 
