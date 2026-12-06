@@ -3,14 +3,14 @@ import Foundation
 import UnhingedCore
 
 // Agent-based app test (exposé Appendix H). This is the executable entry
-// point for Phase 5. Step 33 lands the API client, the synthetic population
-// and agents A, B and the adversary seam. The reference oracle (34), the
-// scenario table P1–P4/N1–N5 (35), the concrete adversary attacks (36) and
-// the CI job (37) build on what is here.
+// point for Phase 5. Step 33 landed the API client, the synthetic population
+// and agents A, B and the adversary seam; steps 34–35 add the reference oracle
+// and the table-driven scenario runner (P1–P4, N1–N5, V1). The concrete
+// adversary attacks (36) and the CI job (37) build on what is here.
 //
 // Usage:
 //   AgentHarness                         # offline: print a population preview
-//   AgentHarness --url http://host:8080  # online: run the A/B smoke flow
+//   AgentHarness --url http://host:8080  # online: run the scenario suite
 //   [--seed <uint>] [--count <int>]
 //
 // The base URL may also come from HARNESS_BASE_URL. Without a URL the harness
@@ -53,45 +53,34 @@ func printPopulationPreview(_ config: Config) {
     print("\nNo --url given, so nothing was sent to a server.")
 }
 
-/// The A/B smoke flow: A hosts an activity, B (co-located for the smoke)
-/// discovers and joins it, and they exchange a chat message. It is a sanity
-/// check that the whole path is wired, not a pass/fail scenario — those come
-/// with the reference oracle and scenario table (steps 34–35).
-func runSmoke(_ config: Config, baseURL: String, http: HTTPClient) async throws {
-    let base = APIClient(baseURL: baseURL, http: http)
-    let population = Population.make(count: max(config.count, 2), seed: config.seed)
+/// Runs the full scenario table (P1–P4, N1–N5, V1) against the backend and
+/// prints one line per scenario. P1 subsumes the old A/B smoke flow (A hosts, B
+/// discovers, joins and chats). Throws if any scenario failed, so the process
+/// exits non-zero and CI goes red (exposé Appendix H: a red scenario blocks
+/// merging). A scenario the oracle could not decide is reported as SKIP, not a
+/// failure.
+func runScenarios(_ config: Config, baseURL: String, http: HTTPClient) async throws {
+    let runner = ScenarioRunner(base: APIClient(baseURL: baseURL, http: http), seed: config.seed)
+    print("Running \(Scenarios.all.count) scenarios against \(baseURL), seed \(config.seed)…\n")
+    let results = await runner.runAll()
 
-    print("Resetting the server and fixing the clock and seed…")
-    try await base.reset()
-    try await base.setSeed(config.seed)
-    try await base.setClock(Date(timeIntervalSince1970: 1_767_225_600))  // 2026-01-01Z
-
-    let hostAgent = try await Agent.onboard(population[0], using: base)
-    let seeker = try await Agent.onboard(population[1], using: base)
-    // Co-locate the seeker with the host for the smoke, so discovery is
-    // guaranteed regardless of where the two random positions landed.
-    _ = try await seeker.client.updatePosition(hostAgent.identity.home)
-    print("Onboarded host \(hostAgent.identity.subject) and seeker \(seeker.identity.subject).")
-
-    let hosted = try await hostAgent.host(Sample.activity())
-    print("Host created activity \(hosted.activity.id) in cell \(hosted.activity.region).")
-
-    let found = try await seeker.discover(reachMetres: 100_000)
-    guard found.contains(where: { $0.id == hosted.activity.id }) else {
-        throw SmokeFailure("seeker did not discover the host's activity within 100 km")
+    var failed = 0
+    for result in results {
+        let mark: String
+        switch result.outcome {
+        case .pass: mark = "PASS"
+        case .fail: mark = "FAIL"; failed += 1
+        case .skip: mark = "SKIP"
+        }
+        print("[\(mark)] \(result.id.rawValue.uppercased())  \(result.detail)")
     }
-    _ = try await seeker.join(hosted.activity.id)
-    print("Seeker discovered and joined the activity.")
-
-    try await seeker.say("Hi! Looking forward to it.", in: hosted.activity.id)
-    let seen = try await hostAgent.chat(in: hosted.activity.id)
-    guard seen.contains(where: { $0.authorID == seeker.userID }) else {
-        throw SmokeFailure("host did not see the seeker's chat message")
-    }
-    print("Chat round-trip worked. Smoke flow passed.")
+    let passed = results.filter { $0.outcome == .pass }.count
+    let skipped = results.filter { $0.outcome == .skip }.count
+    print("\n\(passed) passed, \(failed) failed, \(skipped) skipped of \(results.count).")
+    if failed > 0 { throw HarnessFailure("\(failed) scenario(s) failed") }
 }
 
-struct SmokeFailure: Error, CustomStringConvertible {
+struct HarnessFailure: Error, CustomStringConvertible {
     let message: String
     init(_ message: String) { self.message = message }
     var description: String { message }
@@ -109,7 +98,7 @@ guard let baseURL = config.baseURL else {
 let http = HTTPClient(eventLoopGroupProvider: .singleton)
 var failed = false
 do {
-    try await runSmoke(config, baseURL: baseURL, http: http)
+    try await runScenarios(config, baseURL: baseURL, http: http)
 } catch {
     FileHandle.standardError.write(Data("harness: \(error)\n".utf8))
     failed = true

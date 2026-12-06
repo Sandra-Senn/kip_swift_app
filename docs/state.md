@@ -42,7 +42,7 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase4/block-report` | #24 | `phase4/group-chat` | Step 30; block/moderation DTOs in UnhingedCore | Draft PR, stacked on #23, tag `ai-draft/block-report`; CI green; waits for the explain-back entry |
 | `phase4/acceptance` | #25 | `phase4/block-report` | Step 31; tests only | Draft PR, stacked on #24; CI green |
 | `phase5/test-control-plane` | #26 | `phase4/acceptance` | Step 32; `/_test/reset\|clock\|seed\|truth`, `TestClock`, clock+seed into the region mechanism (all `#if TESTING`) | Draft PR, stacked on #25; CI pending |
-| `phase5/agent-harness` | #27 | `phase5/test-control-plane` | Step 33; `AgentHarness` API client, synthetic population, agents A/B + adversary seam, `docs/datasheet.md`; `Package.swift` adds async-http-client + swift-nio for the harness | Draft PR, stacked on #26; CI pending |
+| `phase5/agent-harness` | #27 | `phase5/test-control-plane` | Steps 33–35; `AgentHarness` API client, synthetic population, agents A/B + adversary seam, `docs/datasheet.md` (`Package.swift` adds async-http-client + swift-nio); reference oracle and table-driven scenario runner (P1–P4, N1–N5, V1) | Draft PR, stacked on #26; rebased onto the #26 route-guard fix |
 
 ## Steps
 
@@ -74,7 +74,9 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 31 | XCTVapor tests: N1 block, N4 filter, N5 IDOR, monotonicity | branch | `phase4/acceptance`, PR #25 (CI green) |
 | 32 | Test control plane: `/_test/reset\|clock\|seed\|truth`, `TestClock`, clock+seed into the region mechanism, ground-truth read; all `#if TESTING` | branch | `phase5/test-control-plane`, PR #26 (stacked on #25; CI pending) |
 | 33 | Agent harness: `AgentHarness` executable, API client, seeded synthetic population (`docs/datasheet.md`), agents A/B, adversary seam | branch | `phase5/agent-harness`, PR #27 (stacked on #26; CI pending) |
-| 34–50 | Phases 5–9 | open | |
+| 34 | Reference oracle: independent discovery rule, 3-valued verdict (own haversine, cell-geometry slack) | branch | `phase5/agent-harness`, PR #27 (tag `ai-draft/harness-oracle`; explain-back entry missing) |
+| 35 | Table-driven scenario runner: P1–P4, N1–N5, V1 against the live test backend, checked against the oracle | branch | `phase5/agent-harness`, PR #27 (explain-back entry missing) |
+| 36–50 | Phases 5–9 | open | |
 
 ## Checkpoints
 
@@ -191,11 +193,15 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
    monotonicity (adding a block never adds visibility; raising R never drops activities outside the
    jitter band). Monotonicity is the new work; the rest is gathering and naming existing tests.
 4. Phase 5 (harness, steps 32–37) is under way. Step 32 (test control plane) is on
-   `phase5/test-control-plane` (#26); step 33 (AgentHarness executable, API client, synthetic
-   population, agents A/B) is on `phase5/agent-harness` (#27). Still to do: reference oracle (34),
-   table-driven scenarios P1–P4 and N1–N5 plus metamorphic symmetry (35), adversary agents A1–A4
-   (36), CI job (37). A pre-registration file under `docs/evaluation/` must be written before the
-   first adversary run (step 36).
+   `phase5/test-control-plane` (#26); steps 33–35 are on `phase5/agent-harness` (#27): the
+   AgentHarness executable, API client, synthetic population and agents A/B (33), the reference
+   oracle (34) and the table-driven scenario runner for P1–P4, N1–N5 and V1 (35). The oracle +
+   scenario logic falls under rule 3 ("harness scenarios"), so it carries `ai-draft/harness-oracle`
+   and needs the author's explain-back before merge. Still to do: metamorphic symmetry (swap A and B)
+   in the runner, adversary agents A1–A4 (36) and the CI job that runs the harness against a live
+   backend + PostGIS (37). A pre-registration file under `docs/evaluation/` must be written before the
+   first adversary run (step 36). The live scenario runner cannot be run without a database, so it is
+   verified only in CI.
 5. Member-to-member blocking inside a third party's activity is not enforced (step 30 decision b);
    decide if Phase 5 scenarios need it.
 6. `PositionPlausibility` (step 23) is still not wired into `PUT /me/position`; no column stores the
