@@ -96,6 +96,14 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
   1 km), comma decimals (`46,948`) and geohashes. Confirm that this trade-off (fewer false
   positives in logs) is acceptable, or ask for stricter rules.
 
+- **Activities API (step 28):** (a) join succeeds only for an activity discoverable at R_max
+  (100 km); unknown, past and out-of-reach all give the same 403, so join is not an oracle.
+  Confirm this is the intended rule. (b) `POST /activities` stores the organiser's *current*
+  released cell as the activity's region; a cell from an old epoch gives 409 (send a position
+  first). (c) Cell edge c is fixed at c_min = 5 km; letting a user pick a larger cell is left to
+  ADR-0002. (d) Which term lists apply where (see step 27) is still open; the app checks public
+  text against the one default list for now.
+
 - **Query budget (step 23), to confirm in ADR-0002:** (a) 30 queries per account per sliding hour,
   refused queries do not count, failed ones do; (b) the budget is in memory per process, so it
   resets on restart and is per instance if the backend is ever scaled out; (c) a position jump is
@@ -131,29 +139,21 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
    twice (steps 24 and 25, restored in #20): check the table after resolving conflicts in the
    journal.
 2. Step 26 (ADR-0002) is meant to be filled in after the Phase 7 sweep; the open decisions below
-   (threshold 2 c, cell-set query details) can go into it as "Proposed" earlier if you want.
-   The next code step is 28 (Activities API).
-3. Step 23 is on `main`, but `QueryBudgetMiddleware` is not on any route yet; step 28 puts it on discover behind
-   the session guard. `PositionPlausibility` needs the previous `PositionReport` (cell and time)
-   per user, which needs the same epoch/time column as `Release` (see 4.).
-   Step 24: new code that handles positions must not log them anyway; the scrubber is the safety
-   net. The harness (step 33) can reuse `CoordinateScrubber.containsCoordinate` for its own scans.
-   Step 25: the harness (step 35) adds the A/B swap symmetry; these tests cover RegionKit alone.
-4. The filter is not wired into the app yet: `ProfileController.saveProfile` still has the TODO
-   for `ProfileUpdate.userTexts`, so profile names are not filtered (rule 2). Wiring it needs a
-   `FieldError.Reason` for a match (UnhingedCore, without the term, so the filter cannot be probed),
-   the list path as a setting in `.env.example`, and a 422 test in `ProfileTests`. Do it with
-   step 28, which uses the same check for activities. The list is read from a path relative to the
-   working directory; the Dockerfile (step 47) must copy `config/`.
-5. Step 22 is on `main`; step 28 wires it into discover. Storing a `Release` needs the epoch next to the
-   cell (`users.home_cell` has only the cell): a migration in step 28. Compare cells by
-   position, not by index: cells of different grids are never neighbours in `Cell.isNeighbour`. Use
-   `Geohash.covering(around:radiusMetres:precision:)` for candidates, then filter by distance
-   between cell centres (exposé test P2).
-6. When RegionKit's release cache is wired into the app (step 28), `DELETE /me` must also
-   drop the user's in-memory state; today the app holds none.
-6. Phase 4 routes under `activities/:activityID/…` go behind `ActivityAccessMiddleware`. Other
-   users' `PublicProfile` (e.g. activity members) comes with them; it needs a rule for who may see
-   whom, at least "blocked users are invisible" (step 30).
+   (threshold 2 c, cell-set query, query budget, activities) can go into it as "Proposed" earlier
+   if you want.
+3. Step 29 (group chat): `GET /activities/:id/messages?after=`, members only, behind
+   `ActivityAccessMiddleware(role: .member)` like `GET /activities/:id`. Posting a message scans it
+   with the content filter and, on a match, stores the `possible_harassment` flag instead of
+   refusing (ADR-0003); the author never sees it. The `message_reviews` table and the review
+   endpoint (recipient keeps or reports) already exist from step 14.
+4. Step 30 (block and report): blocked users are invisible to each other and cannot join or
+   discover one another's activities. `discover`, `join` and `detail` in `ActivityController` must
+   filter blocked organisers, and `PublicProfile` of other members needs a "who may see whom" rule.
+   Decide the evidence-after-deletion question (below) here, in an ADR.
+5. `DELETE /me` holds no in-memory region state today, so nothing extra to drop; revisit if a
+   release cache is added. `PositionPlausibility` (step 23) is still not wired: `PUT /me/position`
+   could compare against the previous cell and time, but no column stores the previous report yet.
+6. Phase 5 (harness, steps 32–37) is the next large block after the safety layer: test control
+   plane, agents A and B, reference oracle, scenarios P1–P4 and N1–N5, adversary agents, CI job.
 7. When merging a stacked PR, first check that its base is still open. If the base is already
    merged, retarget the PR to `main` before merging (#6 and #11 got stranded this way).

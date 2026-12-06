@@ -44,6 +44,9 @@ final class SchemaTests: XCTestCase {
                 [
                     "activities.meeting_latitude", "activities.meeting_longitude",
                     "activities.meeting_location",
+                    // Geohash of the centre of the organiser's released cell
+                    // (`region_cell`), the discover index. Not a position.
+                    "activities.region_geohash",
                 ])
 
             let spatial = Set(
