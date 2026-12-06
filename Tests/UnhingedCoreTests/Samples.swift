@@ -38,6 +38,11 @@ enum Samples {
     static let release = RegionRelease(region: cell)
     static let activityList = ActivityList(activities: [summary])
     static let chatPage = ChatPage(messages: [message])
+    static let blockList = BlockList(blocked: [UserID()])
+    static let moderatedMessage = ModeratedMessage(
+        id: ChatMessageID(), activityID: ActivityID(), authorID: UserID(), body: "flagged text",
+        sentAt: now, reports: 2)
+    static let moderationQueue = ModerationQueue(messages: [moderatedMessage])
 
     static let message = ChatMessage(
         id: ChatMessageID(), activityID: summary.id, authorID: profile.userID,

@@ -35,7 +35,11 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase3/regionkit-budget` | #17 | `main` | Step 23 | Merged (explain-back entry still empty) |
 | `phase3/log-scrubbing` | #18 | `main` | Step 24; `Sources/Run/main.swift` bootstraps the scrubbing logger (own commit) | Merged (explain-back entry still empty) |
 | `phase3/metamorphic` | #19 | `main` | Step 25; `docs/state.md` taken from #18 | Merged (explain-back entry still empty) |
-| `phase4/content-filter` | #20 | `main` | Step 27; `docs/state.md` taken from #19 | Merged (explain-back entry still empty) |
+| `phase4/content-filter` | #20 | `main` | Step 27 | Merged (explain-back entry still empty; #21 corrects this file) |
+| `chore/state-after-20` | #21 | `main` | `docs/state.md`: #20 and step 27 merged | Open |
+| `phase4/activities` | #22 | `main` | Step 28; `PositionUpdate`, `RegionRelease`, `ActivityList`, `restrictedContent` in UnhingedCore | Draft PR, tag `ai-draft/activities`; CI green; waits for the explain-back entry |
+| `phase4/group-chat` | #23 | `phase4/activities` | Step 29; `ChatPage` in UnhingedCore | Draft PR, stacked on #22, tag `ai-draft/group-chat`; CI green; waits for the explain-back entry |
+| `phase4/block-report` | none yet | `phase4/group-chat` | Step 30; `BlockRequest`, `BlockList`, `ModeratedMessage`, `ModerationQueue` in UnhingedCore | Local only, stacked on #23, tag `ai-draft/block-report` (local); not pushed yet |
 
 ## Steps
 
@@ -60,8 +64,12 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 24 | Log scrubbing: `ScrubbingLogHandler`, test L1 (logs and database) | done | `main` (explain-back entry missing) |
 | 25 | Metamorphic tests: true distances, input order, result order, same seed, moving within the cell | done | `main` (explain-back entry missing) |
 | 26 | ADR-0002: c, ε, δ, epoch and budget | open | waits for the Phase 7 sweep (step 43) |
-| 27 | ContentFilter: normalisation, CH/EN illegal-activity list from `config/restricted-terms/ch-en.json`, adversarial and benign sets | done | `main` (explain-back entry missing; not wired into the app yet) |
-| 28–50 | Phases 4–9 | open | |
+| 27 | ContentFilter: normalisation, CH/EN illegal-activity list from `config/restricted-terms/ch-en.json`, adversarial and benign sets | done | `main` (explain-back entry missing) |
+| 28 | Activities API: `PUT /me/position` (sticky release), `POST /activities` (filter, organiser cell), discover (cell-set query), join, leave; profile text filtered | branch | `phase4/activities`, PR #22 (CI green; explain-back entry missing) |
+| 29 | Group chat: poll `GET /activities/:id/messages?after=`, post (scanned, flagged not blocked), recipient review (keep/report) | branch | `phase4/group-chat`, PR #23 (CI green; explain-back entry missing) |
+| 30 | Block and report: symmetric block (invisible, join/chat 403, N1), moderator `/admin` reports and removal | branch | `phase4/block-report`, stacked on #23 (explain-back entry missing) |
+| 31 | XCTVapor tests: N1 block, N4 filter, N5 IDOR, monotonicity | open | |
+| 32–50 | Phases 5–9 | open | |
 
 ## Checkpoints
 
@@ -95,6 +103,16 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
   WKT and EWKB. It lets through on purpose: a lone number with fewer than three decimals (about
   1 km), comma decimals (`46,948`) and geohashes. Confirm that this trade-off (fewer false
   positives in logs) is acceptable, or ask for stricter rules.
+
+- **Block and report (step 30):** (a) a block is symmetric in effect but one-sided in storage;
+  the blocked user is never told. (b) Enforcement is organiser-centric: a blocked pair cannot
+  see, join or chat in each other's activities. Two members who blocked each other but share a
+  third party's activity are not yet separated in that chat (chat shows only an author id, not a
+  profile); confirm this is acceptable for the MVP. (c) Moderators are set by a database flag
+  (`users.is_moderator`), not through any API; there is no admin UI to grant it. (d) `report`
+  (step 29) is the only moderation entry; reporting a user or an activity directly is not built.
+  (e) Removal is hard delete (message or whole activity); no soft-delete or audit trail, which
+  ties into the evidence-after-deletion decision below.
 
 - **Group chat (step 29):** (a) the poll cursor `after` is the id of the client's last message,
   not a timestamp, because `.iso8601` drops sub-second precision and would drop or repeat

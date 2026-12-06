@@ -15,6 +15,7 @@ enum AppMigrations {
         CreateUserIdentities(),
         CreateSessions(),
         AddRegionRelease(),
+        AddBlocksAndModerators(),
     ]
 }
 
@@ -244,5 +245,39 @@ struct AddRegionRelease: AsyncMigration {
                 "ALTER TABLE activities DROP COLUMN region_geohash",
                 "ALTER TABLE users DROP COLUMN home_epoch",
             ], on: database)
+    }
+}
+
+/// Step 30: blocks between users, and a moderator flag for the `/admin`
+/// routes. Neither holds any position.
+struct AddBlocksAndModerators: AsyncMigration {
+    func prepare(on database: any Database) async throws {
+        try await database.schema(BlockModel.schema)
+            .id()
+            .field(
+                "blocker_id", .uuid, .required,
+                .references(UserModel.schema, .id, onDelete: .cascade)
+            )
+            .field(
+                "blocked_id", .uuid, .required,
+                .references(UserModel.schema, .id, onDelete: .cascade)
+            )
+            .field("created_at", .datetime)
+            .unique(on: "blocker_id", "blocked_id")
+            .create()
+        try await run(
+            [
+                """
+                ALTER TABLE blocks ADD CONSTRAINT blocks_not_self
+                CHECK (blocker_id <> blocked_id)
+                """,
+                "CREATE INDEX blocks_blocked_idx ON blocks (blocked_id)",
+                "ALTER TABLE users ADD COLUMN is_moderator boolean NOT NULL DEFAULT false",
+            ], on: database)
+    }
+
+    func revert(on database: any Database) async throws {
+        try await run(["ALTER TABLE users DROP COLUMN is_moderator"], on: database)
+        try await database.schema(BlockModel.schema).delete()
     }
 }
