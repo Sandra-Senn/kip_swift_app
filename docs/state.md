@@ -159,23 +159,29 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
-1. Author: explain-back rows for steps 14, 21–25 and 27–30 (`docs/journal/`). Rule 3 needs them
-   before merge; the rows for 13, 18, 19 and 20 are empty or thin too.
-2. Merge the stack in order: #21 (`state.md`), #22 (step 28), #23 (step 29), then step 30's PR.
-   Each is based on the one before, so merge or retarget the base first (stacked-PR note below).
-3. Step 31 closes Phase 4: XCTVapor tests for N1 (block — covered in `SafetyTests`, extend as the
-   acceptance test), N4 (filter — `ActivityTests`), N5 (IDOR — `ChatTests`, `RouteGuardTests`) and
-   monotonicity (adding a block never adds visibility; raising R never drops activities outside the
-   jitter band). Monotonicity is the new work; the rest is gathering and naming existing tests.
-4. Then Phase 5 (harness, steps 32–37), the second large block: test control plane
-   (`/_test/...`, `#if TESTING`), agents A and B, reference oracle, scenarios P1–P4 and N1–N5,
-   adversary agents A1–A4, CI job. A pre-registration file under docs/evaluation/ must be written
-   before the first adversary run (step 36).
-5. Member-to-member blocking inside a third party's activity is not enforced (step 30 decision b);
-   decide if Phase 5 scenarios need it.
-6. `PositionPlausibility` (step 23) is still not wired into `PUT /me/position`; no column stores the
-   previous report yet.
-7. Step 26 (ADR-0002): fill in after the Phase 7 sweep; the open decisions below can go in as
-   "Proposed" earlier.
+1. Author: explain-back rows for steps 14, 21–25 and 27 (`docs/journal/2026-11-30.md`). Steps 14,
+   21–25 and 27 were merged without them, which rule 3 does not allow; the rows for 13, 18, 19
+   and 20 are empty or thin too. Merging `main` into a branch on GitHub dropped explain-back rows
+   twice (steps 24 and 25, restored in #20): check the table after resolving conflicts in the
+   journal.
+2. Step 26 (ADR-0002) is meant to be filled in after the Phase 7 sweep; the open decisions below
+   (threshold 2 c, cell-set query, query budget, activities) can go into it as "Proposed" earlier
+   if you want.
+3. Step 29 (group chat): `GET /activities/:id/messages?after=`, members only, behind
+   `ActivityAccessMiddleware(role: .member)` like `GET /activities/:id`. Posting a message scans it
+   with the content filter and, on a match, stores the `possible_harassment` flag instead of
+   refusing (ADR-0003); the author never sees it. The `message_reviews` table and the review
+   endpoint (recipient keeps or reports) already exist from step 14.
+4. Step 30 (block and report): blocked users are invisible to each other and cannot join or
+   discover one another's activities, and cannot chat. `discover`, `join`, `detail` and the chat
+   must filter blocked pairs; `PublicProfile` of other members needs a "who may see whom" rule.
+   Add the admin remove endpoint that acts on a reported message (the `report` decision from
+   step 29 feeds it). Decide the evidence-after-deletion question (below) here, in an ADR.
+5. Step 31: XCTVapor tests for N1 (block), N4 (filter, done), N5 (IDOR, done for chat) and
+   monotonicity (adding a block never adds visibility).
+6. `PositionPlausibility` (step 23) is still not wired: `PUT /me/position` could compare against
+   the previous cell and time, but no column stores the previous report yet.
+7. Phase 5 (harness, steps 32–37) is the next large block after the safety layer: test control
+   plane, agents A and B, reference oracle, scenarios P1–P4 and N1–N5, adversary agents, CI job.
 8. When merging a stacked PR, first check that its base is still open. If the base is already
    merged, retarget the PR to `main` before merging (#6 and #11 got stranded this way).
