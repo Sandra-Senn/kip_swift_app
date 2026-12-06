@@ -42,6 +42,7 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase4/block-report` | #24 | `phase4/group-chat` | Step 30; block/moderation DTOs in UnhingedCore | Draft PR, stacked on #23, tag `ai-draft/block-report`; CI green; waits for the explain-back entry |
 | `phase4/acceptance` | #25 | `phase4/block-report` | Step 31; tests only | Draft PR, stacked on #24; CI green |
 | `phase5/test-control-plane` | #26 | `phase4/acceptance` | Step 32; `/_test/reset\|clock\|seed\|truth`, `TestClock`, clock+seed into the region mechanism (all `#if TESTING`) | Draft PR, stacked on #25; CI pending |
+| `phase5/agent-harness` | #27 | `phase5/test-control-plane` | Steps 33–35; `AgentHarness` API client, synthetic population, agents A/B + adversary seam, `docs/datasheet.md` (`Package.swift` adds async-http-client + swift-nio); reference oracle and table-driven scenario runner (P1–P4, N1–N5, V1) | Draft PR, stacked on #26; rebased onto the #26 route-guard fix |
 
 ## Steps
 
@@ -72,7 +73,10 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 30 | Block and report: symmetric block (invisible, join/chat 403, N1), moderator `/admin` reports and removal | branch | `phase4/block-report`, stacked on #23 (explain-back entry missing) |
 | 31 | XCTVapor tests: N1 block, N4 filter, N5 IDOR, monotonicity | branch | `phase4/acceptance`, PR #25 (CI green) |
 | 32 | Test control plane: `/_test/reset\|clock\|seed\|truth`, `TestClock`, clock+seed into the region mechanism, ground-truth read; all `#if TESTING` | branch | `phase5/test-control-plane`, PR #26 (stacked on #25; CI pending) |
-| 33–50 | Phases 5–9 | open | |
+| 33 | Agent harness: `AgentHarness` executable, API client, seeded synthetic population (`docs/datasheet.md`), agents A/B, adversary seam | branch | `phase5/agent-harness`, PR #27 (stacked on #26; CI pending) |
+| 34 | Reference oracle: independent discovery rule, 3-valued verdict (own haversine, cell-geometry slack) | branch | `phase5/agent-harness`, PR #27 (tag `ai-draft/harness-oracle`; explain-back entry missing) |
+| 35 | Table-driven scenario runner: P1–P4, N1–N5, V1 against the live test backend, checked against the oracle | branch | `phase5/agent-harness`, PR #27 (explain-back entry missing) |
+| 36–50 | Phases 5–9 | open | |
 
 ## Checkpoints
 
@@ -141,7 +145,17 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
   up by `withTestApp`. (c) `/_test/truth/users/:id` returns the stored cell and epoch only; it never
   reveals a coordinate, so it does not widen rule 4. (d) `TestClock` uses a non-cryptographic seeded
   PRNG (SplitMix64) for reproducible noise; it is test-only and must never reach production.
-- **Query budget (step 23), to confirm in ADR-0002:** (a) 30 queries per account per sliding hour,
+- **Agent harness (step 33):** (a) rule 3 lists "harness scenarios" as security-critical. Proposal,
+  consistent with step 32: the client, population generator and agent plumbing in step 33 are test
+  infrastructure (no `ai-draft/*` tag, no explain-back), while the reference oracle (34), the
+  scenario table (35) and the adversary attacks (36) — the logic that decides whether a privacy or
+  safety property holds — are the security-critical parts that get the tag and explain-back. Confirm
+  this split; step 33 is untagged pending it. (b) `Package.swift` now names async-http-client and
+  swift-nio directly for the harness's HTTP client (both were already in the graph via Vapor); no
+  other target changed. (c) The synthetic population draws positions uniformly over a Swiss bounding
+  box (not the border) and birth dates in an absolute 1950–2004 window, so it is fully reproducible
+  from a seed and does not drift with the calendar; density-sensitive scenarios (e.g. k-anonymity)
+  must place agents deliberately rather than rely on the uniform draw (`docs/datasheet.md`). (a) 30 queries per account per sliding hour,
   refused queries do not count, failed ones do; (b) the budget is in memory per process, so it
   resets on restart and is per instance if the backend is ever scaled out; (c) a position jump is
   implausible above 1000 km/h, measured from the previous cell centre minus the movement threshold
@@ -178,12 +192,16 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
    acceptance test), N4 (filter — `ActivityTests`), N5 (IDOR — `ChatTests`, `RouteGuardTests`) and
    monotonicity (adding a block never adds visibility; raising R never drops activities outside the
    jitter band). Monotonicity is the new work; the rest is gathering and naming existing tests.
-4. Phase 5 (harness, steps 32–37) is under way. Step 32 (test control plane, `/_test/...`,
-   `#if TESTING`) is drafted on `phase5/test-control-plane`. Still to do: AgentHarness executable
-   with agents A and B and a synthetic population (33), reference oracle (34), table-driven
-   scenarios P1–P4 and N1–N5 plus metamorphic symmetry (35), adversary agents A1–A4 (36), CI job
-   (37). A pre-registration file under docs/evaluation/ must be written before the first adversary
-   run (step 36).
+4. Phase 5 (harness, steps 32–37) is under way. Step 32 (test control plane) is on
+   `phase5/test-control-plane` (#26); steps 33–35 are on `phase5/agent-harness` (#27): the
+   AgentHarness executable, API client, synthetic population and agents A/B (33), the reference
+   oracle (34) and the table-driven scenario runner for P1–P4, N1–N5 and V1 (35). The oracle +
+   scenario logic falls under rule 3 ("harness scenarios"), so it carries `ai-draft/harness-oracle`
+   and needs the author's explain-back before merge. Still to do: metamorphic symmetry (swap A and B)
+   in the runner, adversary agents A1–A4 (36) and the CI job that runs the harness against a live
+   backend + PostGIS (37). A pre-registration file under `docs/evaluation/` must be written before the
+   first adversary run (step 36). The live scenario runner cannot be run without a database, so it is
+   verified only in CI.
 5. Member-to-member blocking inside a third party's activity is not enforced (step 30 decision b);
    decide if Phase 5 scenarios need it.
 6. `PositionPlausibility` (step 23) is still not wired into `PUT /me/position`; no column stores the
