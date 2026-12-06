@@ -35,10 +35,7 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase3/regionkit-budget` | #17 | `main` | Step 23 | Merged (explain-back entry still empty) |
 | `phase3/log-scrubbing` | #18 | `main` | Step 24; `Sources/Run/main.swift` bootstraps the scrubbing logger (own commit) | Merged (explain-back entry still empty) |
 | `phase3/metamorphic` | #19 | `main` | Step 25; `docs/state.md` taken from #18 | Merged (explain-back entry still empty) |
-| `phase4/content-filter` | #20 | `main` | Step 27 | Merged (explain-back entry still empty; #21 corrects this file) |
-| `chore/state-after-20` | #21 | `main` | `docs/state.md`: #20 and step 27 merged | Open |
-| `phase4/activities` | #22 | `main` | Step 28; `PositionUpdate`, `RegionRelease`, `ActivityList`, `restrictedContent` in UnhingedCore | Draft PR, tag `ai-draft/activities`; CI green; waits for the explain-back entry |
-| `phase4/group-chat` | none yet | `phase4/activities` | Step 29; `ChatPage` in UnhingedCore | Local only, stacked on #22, tag `ai-draft/group-chat` (local); not pushed yet |
+| `phase4/content-filter` | #20 | `main` | Step 27; `docs/state.md` taken from #19 | Merged (explain-back entry still empty) |
 
 ## Steps
 
@@ -63,10 +60,8 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 24 | Log scrubbing: `ScrubbingLogHandler`, test L1 (logs and database) | done | `main` (explain-back entry missing) |
 | 25 | Metamorphic tests: true distances, input order, result order, same seed, moving within the cell | done | `main` (explain-back entry missing) |
 | 26 | ADR-0002: c, ε, δ, epoch and budget | open | waits for the Phase 7 sweep (step 43) |
-| 27 | ContentFilter: normalisation, CH/EN illegal-activity list from `config/restricted-terms/ch-en.json`, adversarial and benign sets | done | `main` (explain-back entry missing) |
-| 28 | Activities API: `PUT /me/position` (sticky release), `POST /activities` (filter, organiser cell), discover (cell-set query), join, leave; profile text filtered | branch | `phase4/activities`, PR #22 (CI green; explain-back entry missing) |
-| 29 | Group chat: poll `GET /activities/:id/messages?after=`, post (scanned, flagged not blocked), recipient review (keep/report) | branch | `phase4/group-chat`, stacked on #22 (explain-back entry missing) |
-| 30–50 | Phases 4–9 | open | |
+| 27 | ContentFilter: normalisation, CH/EN illegal-activity list from `config/restricted-terms/ch-en.json`, adversarial and benign sets | done | `main` (explain-back entry missing; not wired into the app yet) |
+| 28–50 | Phases 4–9 | open | |
 
 ## Checkpoints
 
@@ -146,12 +141,19 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
 
 ## Next
 
-1. Author: explain-back rows for steps 14, 21–25, 27, 28 and 29 (`docs/journal/`). Rule 3 needs
-   them before merge; the rows for 13, 18, 19 and 20 are empty or thin too.
-2. Merge the stack in order: #21 (`state.md` fix), then #22 (step 28), then step 29's PR. Step 29
-   is stacked on #22, so merge or retarget #22 first (see the stacked-PR note below).
-3. Step 26 (ADR-0002): fill in after the Phase 7 sweep; the open decisions below (threshold 2 c,
-   cell-set query, query budget, activities, group chat) can go in as "Proposed" earlier.
+1. Author: explain-back rows for steps 14, 21–25 and 27 (`docs/journal/2026-11-30.md`). Steps 14,
+   21–25 and 27 were merged without them, which rule 3 does not allow; the rows for 13, 18, 19
+   and 20 are empty or thin too. Merging `main` into a branch on GitHub dropped explain-back rows
+   twice (steps 24 and 25, restored in #20): check the table after resolving conflicts in the
+   journal.
+2. Step 26 (ADR-0002) is meant to be filled in after the Phase 7 sweep; the open decisions below
+   (threshold 2 c, cell-set query, query budget, activities) can go into it as "Proposed" earlier
+   if you want.
+3. Step 29 (group chat): `GET /activities/:id/messages?after=`, members only, behind
+   `ActivityAccessMiddleware(role: .member)` like `GET /activities/:id`. Posting a message scans it
+   with the content filter and, on a match, stores the `possible_harassment` flag instead of
+   refusing (ADR-0003); the author never sees it. The `message_reviews` table and the review
+   endpoint (recipient keeps or reports) already exist from step 14.
 4. Step 30 (block and report): blocked users are invisible to each other and cannot join or
    discover one another's activities, and cannot chat. `discover`, `join`, `detail` and the chat
    must filter blocked pairs; `PublicProfile` of other members needs a "who may see whom" rule.
