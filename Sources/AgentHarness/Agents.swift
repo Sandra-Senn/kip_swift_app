@@ -77,22 +77,6 @@ struct Agent: Sendable {
     func unblock(_ other: UserID) async throws { try await client.unblock(other) }
 }
 
-/// Scaffold for the adversary agent (exposé Appendix H, A1–A4).
-///
-/// Step 36 fills in the concrete attacks — A1 trilateration, A2 boundary
-/// probing, A3 averaging, A4 flood — and writes their pass criteria into
-/// `docs/evaluation/preregistration.md` before the first run. Until then the
-/// adversary only onboards like any agent, so the type and seam exist and the
-/// scenario runner can already name it.
-struct Adversary: Sendable {
-    let agent: Agent
-
-    static func onboard(_ identity: SyntheticUser, using base: APIClient) async throws -> Adversary
-    {
-        Adversary(agent: try await Agent.onboard(identity, using: base))
-    }
-}
-
 /// Helpers that build valid request bodies for the scripted flows, so a
 /// scenario does not repeat the boilerplate.
 enum Sample {

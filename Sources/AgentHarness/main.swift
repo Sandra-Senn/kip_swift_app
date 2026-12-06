@@ -80,6 +80,25 @@ func runScenarios(_ config: Config, baseURL: String, http: HTTPClient) async thr
     if failed > 0 { throw HarnessFailure("\(failed) scenario(s) failed") }
 }
 
+/// Runs the four adversary attacks (A1–A4) against the backend, one fresh set-up
+/// each, and prints a line per attack. Pass criteria are pre-registered in
+/// `docs/evaluation/preregistration.md`; a failed attack is a privacy failure and
+/// exits non-zero so CI blocks (step 37).
+func runAdversary(_ config: Config, baseURL: String, http: HTTPClient) async throws {
+    let suite = AdversarySuite(base: APIClient(baseURL: baseURL, http: http), seed: config.seed)
+    print("\nAdversary attacks A1–A4 (criteria: docs/evaluation/preregistration.md)…")
+    let reports = await suite.runAll()
+
+    var failed = 0
+    for report in reports {
+        let mark = report.passed ? "PASS" : "FAIL"
+        if !report.passed { failed += 1 }
+        print("[\(mark)] \(report.attack)  \(report.detail)")
+    }
+    print("\nAdversary: \(reports.count - failed) passed, \(failed) failed of \(reports.count).")
+    if failed > 0 { throw HarnessFailure("\(failed) adversary attack(s) failed") }
+}
+
 struct HarnessFailure: Error, CustomStringConvertible {
     let message: String
     init(_ message: String) { self.message = message }
@@ -99,6 +118,7 @@ let http = HTTPClient(eventLoopGroupProvider: .singleton)
 var failed = false
 do {
     try await runScenarios(config, baseURL: baseURL, http: http)
+    try await runAdversary(config, baseURL: baseURL, http: http)
 } catch {
     FileHandle.standardError.write(Data("harness: \(error)\n".utf8))
     failed = true
