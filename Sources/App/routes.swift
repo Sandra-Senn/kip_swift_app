@@ -16,6 +16,7 @@ func routes(_ app: Application) throws {
     #if TESTING
         if app.environment != .production {
             try app.register(collection: TestAuthProvider())
+            try app.register(collection: TestControlPlaneRoutes())
         }
     #endif
 }

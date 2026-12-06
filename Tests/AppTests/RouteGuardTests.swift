@@ -16,11 +16,18 @@ import XCTVapor
 /// The self-checks at the bottom register a broken route and make sure the
 /// walk reports it, so the walk cannot pass by checking nothing.
 final class RouteGuardTests: XCTestCase {
-    /// The only routes anyone may call without a session.
+    /// The only routes anyone may call without a session. The `/_test/...`
+    /// routes are the test-only sign-in and control plane (steps 13 and 32):
+    /// they are compiled only under `TESTING`, so this walk (also `TESTING`)
+    /// sees them, while a release build has none of them (rule 1).
     static let publicRoutes: Set<String> = [
         "GET /health",
         "POST /auth/apple",
         "POST /_test/auth/sign-in",
+        "POST /_test/reset",
+        "POST /_test/clock",
+        "POST /_test/seed",
+        "GET /_test/truth/users/:userID",
     ]
 
     /// Path parameters the 403 walk knows how to fill with a resource the
