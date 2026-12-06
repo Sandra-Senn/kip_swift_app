@@ -16,3 +16,6 @@ are flagged here so they can be found later.
 | 2026-12-05 | Claude Code | claude-opus-4-8 | Phase 4: block and report, moderator removal | 30 | no | |
 | 2026-12-05 | Claude Code | claude-opus-4-8 | Phase 5: test control plane (`/_test/reset\|clock\|seed\|truth`), `TestClock`, clock+seed into the region mechanism | 32 | no | |
 | 2026-12-05 | Claude Code | claude-opus-4-8 | Phase 5: agent harness (API client, seeded synthetic population, agents A/B, adversary seam, datasheet) | 33 | no | |
+| 2026-12-05 | Claude Code | claude-opus-4-8 | Phase 5: reference oracle + table-driven scenario runner (P1–P4, N1–N5, V1) | 34–35 | no | |
+| 2026-12-06 | Claude Code | claude-opus-4-8 | Phase 5: adversary agents A1–A4 (trilateration, boundary probe, averaging, query flood), preregistration | 36 | no | |
+| 2026-12-06 | Claude Code | claude-opus-4-8 | ADR-0002 region-mechanism parameters drafted as Proposed | 26 | no | |
