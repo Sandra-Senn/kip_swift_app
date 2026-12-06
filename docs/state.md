@@ -4,7 +4,7 @@ Read this file and `docs/plan.md` before you start a plan step. Together they te
 what is done, what is in flight on which branch, and what comes next, without having to rediscover
 it from git history.
 
-**Last updated:** 2026-12-05
+**Last updated:** 2026-12-06
 
 Whoever finishes, stops or hands off a step updates this file in the same PR: the step's row in
 "Steps", the "Branches and PRs" table, and "Next". Keep entries short and factual; history belongs in
@@ -41,8 +41,9 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `phase4/group-chat` | #23 | `phase4/activities` | Step 29; `ChatPage` in UnhingedCore | Draft PR, stacked on #22, tag `ai-draft/group-chat`; CI green; waits for the explain-back entry |
 | `phase4/block-report` | #24 | `phase4/group-chat` | Step 30; block/moderation DTOs in UnhingedCore | Draft PR, stacked on #23, tag `ai-draft/block-report`; CI green; waits for the explain-back entry |
 | `phase4/acceptance` | #25 | `phase4/block-report` | Step 31; tests only | Draft PR, stacked on #24; CI green |
-| `phase5/test-control-plane` | #26 | `phase4/acceptance` | Step 32; `/_test/reset\|clock\|seed\|truth`, `TestClock`, clock+seed into the region mechanism (all `#if TESTING`) | Draft PR, stacked on #25; CI pending |
-| `phase5/agent-harness` | #27 | `phase5/test-control-plane` | Steps 33–35; `AgentHarness` API client, synthetic population, agents A/B + adversary seam, `docs/datasheet.md` (`Package.swift` adds async-http-client + swift-nio); reference oracle and table-driven scenario runner (P1–P4, N1–N5, V1) | Draft PR, stacked on #26; rebased onto the #26 route-guard fix |
+| `phase5/test-control-plane` | #26 | `phase4/acceptance` | Step 32; `/_test/reset\|clock\|seed\|truth`, `TestClock`, clock+seed into the region mechanism (all `#if TESTING`) | Merged (into #25, up the stack, not `main`) |
+| `phase5/agent-harness` | #27 | `phase5/test-control-plane` | Steps 33–35; `AgentHarness` API client, synthetic population, agents A/B + adversary seam, `docs/datasheet.md` (`Package.swift` adds async-http-client + swift-nio); reference oracle and table-driven scenario runner (P1–P4, N1–N5, V1) | Merged (into #26; tag `ai-draft/harness-oracle`; explain-back entry missing) |
+| `phase5/adversary` | — | `phase5/agent-harness` | Step 36; adversary agents A1–A4 (`Adversary.swift`: trilateration, boundary-probe, averaging, flood), `docs/evaluation/preregistration.md`, pure-solver tests | wip, tag `ai-draft/harness-adversary`; explain-back entry missing |
 
 ## Steps
 
@@ -76,7 +77,8 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 33 | Agent harness: `AgentHarness` executable, API client, seeded synthetic population (`docs/datasheet.md`), agents A/B, adversary seam | branch | `phase5/agent-harness`, PR #27 (stacked on #26; CI pending) |
 | 34 | Reference oracle: independent discovery rule, 3-valued verdict (own haversine, cell-geometry slack) | branch | `phase5/agent-harness`, PR #27 (tag `ai-draft/harness-oracle`; explain-back entry missing) |
 | 35 | Table-driven scenario runner: P1–P4, N1–N5, V1 against the live test backend, checked against the oracle | branch | `phase5/agent-harness`, PR #27 (explain-back entry missing) |
-| 36–50 | Phases 5–9 | open | |
+| 36 | Adversary agents A1–A4: trilateration, boundary probing, averaging, query flood; pre-registered pass criteria (localisation error ≥ c/2); pure solvers unit-tested, live suite CI-only | wip | `phase5/adversary` (tag `ai-draft/harness-adversary`; explain-back entry missing) |
+| 37–50 | Phases 5–9 | open | |
 
 ## Checkpoints
 
@@ -192,16 +194,16 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
    acceptance test), N4 (filter — `ActivityTests`), N5 (IDOR — `ChatTests`, `RouteGuardTests`) and
    monotonicity (adding a block never adds visibility; raising R never drops activities outside the
    jitter band). Monotonicity is the new work; the rest is gathering and naming existing tests.
-4. Phase 5 (harness, steps 32–37) is under way. Step 32 (test control plane) is on
-   `phase5/test-control-plane` (#26); steps 33–35 are on `phase5/agent-harness` (#27): the
-   AgentHarness executable, API client, synthetic population and agents A/B (33), the reference
-   oracle (34) and the table-driven scenario runner for P1–P4, N1–N5 and V1 (35). The oracle +
-   scenario logic falls under rule 3 ("harness scenarios"), so it carries `ai-draft/harness-oracle`
-   and needs the author's explain-back before merge. Still to do: metamorphic symmetry (swap A and B)
-   in the runner, adversary agents A1–A4 (36) and the CI job that runs the harness against a live
-   backend + PostGIS (37). A pre-registration file under `docs/evaluation/` must be written before the
-   first adversary run (step 36). The live scenario runner cannot be run without a database, so it is
-   verified only in CI.
+4. Phase 5 (harness, steps 32–37) is under way. Steps 32 (#26) and 33–35 (#27) are merged up the
+   stack. Step 36 (adversary agents A1–A4) is on `phase5/adversary`: trilateration, boundary
+   probing, averaging and query flood in `Sources/AgentHarness/Adversary.swift`, with pass criteria
+   pre-registered in `docs/evaluation/preregistration.md` (localisation error ≥ c/2 = 2 500 m). The
+   pure solvers (`Trilateration.estimate`, `BoundaryProbe.threshold`) are unit-tested in
+   `Tests/AgentHarnessTests/AdversaryTests.swift`; the `AdversarySuite` that drives the live attacks
+   needs the test control plane and PostGIS, so it runs only in CI. It falls under rule 3, so it
+   carries `ai-draft/harness-adversary` and needs the author's explain-back before merge. Still to do:
+   metamorphic symmetry (swap A and B) in the scenario runner, and the CI job that runs the whole
+   harness against a live backend + PostGIS (37).
 5. Member-to-member blocking inside a third party's activity is not enforced (step 30 decision b);
    decide if Phase 5 scenarios need it.
 6. `PositionPlausibility` (step 23) is still not wired into `PUT /me/position`; no column stores the
