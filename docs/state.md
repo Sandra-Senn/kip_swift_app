@@ -39,7 +39,8 @@ PRs are often stacked: check the base branch, not only whether a PR is merged.
 | `chore/state-after-20` | #21 | `main` | `docs/state.md`: #20 and step 27 merged | Open |
 | `phase4/activities` | #22 | `main` | Step 28; `PositionUpdate`, `RegionRelease`, `ActivityList`, `restrictedContent` in UnhingedCore | Draft PR, tag `ai-draft/activities`; CI green; waits for the explain-back entry |
 | `phase4/group-chat` | #23 | `phase4/activities` | Step 29; `ChatPage` in UnhingedCore | Draft PR, stacked on #22, tag `ai-draft/group-chat`; CI green; waits for the explain-back entry |
-| `phase4/block-report` | none yet | `phase4/group-chat` | Step 30; `BlockRequest`, `BlockList`, `ModeratedMessage`, `ModerationQueue` in UnhingedCore | Local only, stacked on #23, tag `ai-draft/block-report` (local); not pushed yet |
+| `phase4/block-report` | #24 | `phase4/group-chat` | Step 30; block/moderation DTOs in UnhingedCore | Draft PR, stacked on #23, tag `ai-draft/block-report`; CI green; waits for the explain-back entry |
+| `phase4/acceptance` | none yet | `phase4/block-report` | Step 31; tests only | Local only, stacked on #24; not pushed yet |
 
 ## Steps
 
@@ -68,7 +69,7 @@ Status: done (on `main`), branch (done on a branch, not on `main`), wip, open.
 | 28 | Activities API: `PUT /me/position` (sticky release), `POST /activities` (filter, organiser cell), discover (cell-set query), join, leave; profile text filtered | branch | `phase4/activities`, PR #22 (CI green; explain-back entry missing) |
 | 29 | Group chat: poll `GET /activities/:id/messages?after=`, post (scanned, flagged not blocked), recipient review (keep/report) | branch | `phase4/group-chat`, PR #23 (CI green; explain-back entry missing) |
 | 30 | Block and report: symmetric block (invisible, join/chat 403, N1), moderator `/admin` reports and removal | branch | `phase4/block-report`, stacked on #23 (explain-back entry missing) |
-| 31 | XCTVapor tests: N1 block, N4 filter, N5 IDOR, monotonicity | open | |
+| 31 | XCTVapor tests: N1 block, N4 filter, N5 IDOR, monotonicity | branch | `phase4/acceptance`, stacked on #24 |
 | 32–50 | Phases 5–9 | open | |
 
 ## Checkpoints
