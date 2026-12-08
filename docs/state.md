@@ -191,6 +191,37 @@ Things an agent must not decide alone. Ask, then record the answer in an ADR or 
   starts a clean account. nDSG asks for deletion; safety (risk R2, ADR-0003 reporting) would
   keep reported messages and a hash of the Apple `sub` for a limited time. Decide with step 30
   (block and report), record in an ADR.
+  
+## Explain-back and ownership status
+
+The Explain-back documentation is intended to demonstrate my own
+understanding of the security-relevant modules. An entry is considered
+complete only after I have reviewed it, can explain the implementation
+without relying on AI, and have checked its description against the code
+and tests.
+
+| Module | Journal entry | Personal review | Status |
+|---|---|---|---|
+| RegionKit Grid | added | complete | complete |
+| Geohash | added | complete | complete |
+| Planar Laplace | added | complete | complete |
+| Sticky Release | added | complete | complete |
+| Authorization | added | complete | complete |
+| Cell-set Query | pending | pending | open |
+| Query Budget | pending | pending | open |
+| Log Scrubbing | pending | pending | open |
+| Metamorphic Tests | pending | pending | open |
+| ContentFilter | pending | pending | open |
+| Activities | pending | pending | open |
+| Group Chat | pending | pending | open |
+| Block/Report | pending | pending | open |
+| Reference Oracle | pending | pending | open |
+| Scenario Runner | pending | pending | open |
+| Adversary Agents | pending | pending | open |
+
+Entries written retrospectively are identified as retrospective.
+Remaining gaps are documented explicitly. They are not treated as completed merely because an implementation or test exists.
+
 
 ## Next
 
