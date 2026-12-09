@@ -203,7 +203,7 @@ and tests.
 | Module | Journal entry | Personal review | Status |
 |---|---|---|---|
 | RegionKit Grid | added | complete | complete |
-| Geohash | added | complete | complete |
+| Geohash | added | pending | open |
 | Planar Laplace | added | complete | complete |
 | Sticky Release | added | complete | complete |
 | Authorization | added | complete | complete |
@@ -214,7 +214,7 @@ and tests.
 | ContentFilter | pending | pending | open |
 | Activities | pending | pending | open |
 | Group Chat | pending | pending | open |
-| Block/Report | pending | pending | open |
+| Block/Report | added | complete | complete |
 | Reference Oracle | pending | pending | open |
 | Scenario Runner | pending | pending | open |
 | Adversary Agents | pending | pending | open |
